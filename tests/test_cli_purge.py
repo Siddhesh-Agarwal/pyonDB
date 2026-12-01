@@ -1,5 +1,7 @@
 import json
 
+import orjson
+
 from pysondb.cli import main
 
 TEST_DATA = {
@@ -19,4 +21,4 @@ def test_cli_purge(tmpdir):
 
     assert json.loads(f.read()) == TEST_DATA
     assert main(('purge', f.strpath)) == 0
-    assert json.loads(f.read()) == {'version': 2, 'data': {}, 'keys': []}
+    assert f.read() == orjson.dumps({'version': 2, 'keys': [], 'data': {}}).decode('utf-8')

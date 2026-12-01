@@ -1,10 +1,11 @@
 import argparse
 import csv
-import json
 import sys
 from importlib.metadata import version as package_version
 from typing import Optional
 from typing import Sequence
+
+import orjson
 
 from pysondb.utils import merge_n_db
 from pysondb.utils import migrate
@@ -20,7 +21,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     migrate_cmd = sub.add_parser('migrate', help='convert a v1 DB to v2')
     migrate_cmd.add_argument('old', help='the path to the db with the old schema')
     migrate_cmd.add_argument('new', help='the path to the file to put the db with the new schema')
-    migrate_cmd.add_argument('--indent', type=int, default=4, help='set the indent of the output DB')
+    migrate_cmd.add_argument(
+        '--indent',
+        type=int,
+        default=0,
+        help='pretty-print the output DB with 2 spaces when non-zero',
+    )
     show = sub.add_parser('show', help='Pretty print a DB')
     show.add_argument('db', help='the path to the db to print as a table')
     merge = sub.add_parser('merge', help='merge two or more DB with the same keys')
@@ -39,39 +45,40 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if args.sub == 'migrate':
-        with open(args.old) as f:
-            new_data = migrate(json.load(f))
-        with open(args.new, 'w') as f:
-            json.dump(new_data, f, indent=args.indent)
+        with open(args.old, mode='rb') as f:
+            new_data = migrate(orjson.loads(f.read()))
+        option = orjson.OPT_INDENT_2 if args.indent else None
+        with open(args.new, mode='wb') as f:
+            f.write(orjson.dumps(new_data, option=option))
         return 0
 
     if args.sub == 'show':
-        with open(args.db) as f:
-            content, code = print_db_as_table(json.load(f))
+        with open(args.db, mode='rb') as f:
+            content, code = print_db_as_table(orjson.loads(f.read()))
             print(content)
             return code
 
     if args.sub == 'merge':
         dbs_data = []
         for _file in args.filenames:
-            with open(_file, encoding='utf-8') as f:
-                dbs_data.append(json.load(f))
+            with open(_file, mode='rb') as f:
+                dbs_data.append(orjson.loads(f.read()))
         new_db, op_string, err_code = merge_n_db(*dbs_data)
         if op_string and err_code:
             print(op_string, file=sys.stderr)
             return err_code
 
         else:
-            with open(args.output, 'w', encoding='utf-8') as f:
-                json.dump(new_db, f)
+            with open(args.output, mode='wb') as f:
+                f.write(orjson.dumps(new_db))
                 print("DB's merged successfully")
                 return err_code
 
     if args.sub == 'tocsv':
-        with open(args.db_file, encoding='utf-8') as f:
+        with open(args.db_file, mode='rb') as f:
             with open(args.output, 'w', encoding='utf-8') as o:
                 csv_write = csv.writer(o)
-                db_data = json.load(f)
+                db_data = orjson.loads(f.read())
                 if isinstance(db_data['keys'], list):
                     keys = ['id'] + sorted(db_data['keys'])
                     csv_write.writerow(keys)
@@ -81,9 +88,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if args.sub == 'purge':
-        with open(args.db_file, mode='w', encoding='utf-8') as f:
+        with open(args.db_file, mode='wb') as f:
             new_p_data = purge_db({})
-            json.dump(new_p_data, f)
+            f.write(orjson.dumps(new_p_data))
         return 0
     return 0
 
