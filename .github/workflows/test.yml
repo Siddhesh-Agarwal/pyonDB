@@ -45,4 +45,14 @@ jobs:
           uv venv /tmp/wheel-check
           uv pip install --python /tmp/wheel-check/bin/python dist/*.whl
       - name: Check console script and version
-        run: /tmp/wheel-check/bin/pysondb --info
+        run: |
+          expected="$(/tmp/wheel-check/bin/python -c "from importlib.metadata import version; print(version('pysondb-v2'))")"
+          actual="$(/tmp/wheel-check/bin/pysondb --info | head -n1)"
+          test "$actual" = "PysonDB - $expected"
+          /tmp/wheel-check/bin/pysondb --info | grep -q "using 'orjson' JSON parser"
+      - name: Check wheel contents
+        run: |
+          python -m zipfile -l dist/*.whl | grep -q 'pysondb/py.typed'
+          python -m zipfile -l dist/*.whl | grep -q 'licenses/LICENSE'
+      - name: Check sdist contents
+        run: tar -tzf dist/*.tar.gz | grep -q 'tests/test_db_add.py'

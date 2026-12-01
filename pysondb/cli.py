@@ -82,9 +82,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if isinstance(db_data['keys'], list):
                     keys = ['id'] + sorted(db_data['keys'])
                     csv_write.writerow(keys)
-                if isinstance(db_data['data'], dict):
-                    for k, v in db_data['data'].items():
-                        csv_write.writerow([k, *[v[i] for i in keys[1:]]])
+                    if isinstance(db_data['data'], dict):
+                        for k, v in db_data['data'].items():
+                            csv_write.writerow([k, *[v[i] for i in keys[1:]]])
         return 0
 
     if args.sub == 'purge':

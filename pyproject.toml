@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "pysondb-v2"
-version = "2.2.0"
+version = "2.3.0"
 description = "A Simple, Lightweight, Efficent JSON based database for Python."
 readme = "README.md"
 license = "MIT"
@@ -25,6 +25,8 @@ dependencies = ["orjson>=3.10,<4"]
 
 [project.optional-dependencies]
 prettytable = ["prettytable>=3.3.0"]
+# Deprecated misspelling kept for compatibility with the published 2.2.0 extra.
+pretttytable = ["prettytable>=3.3.0"]
 all = ["prettytable>=3.3.0"]
 
 [project.scripts]
@@ -46,6 +48,7 @@ dev = [
 [tool.uv.build-backend]
 module-name = "pysondb"
 module-root = ""
+source-include = ["tests/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -53,6 +56,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py310"
+# Keep ruff from rewriting the Python snippets embedded in Markdown docs.
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]

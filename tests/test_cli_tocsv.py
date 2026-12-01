@@ -27,3 +27,12 @@ def test_tocsv(tmpdir):
 
     assert main(('tocsv', f1.strpath, '-o', f2.strpath)) == 0
     assert f2.read().replace('\n', '') == TEST_OUTPUT.replace('\n', '')
+
+
+def test_tocsv_invalid_keys(tmpdir):
+    f1 = tmpdir.join('test.json')
+    f2 = tmpdir.join('test.csv')
+    f1.write(json.dumps({'version': 2, 'keys': 'not-a-list', 'data': {'1': {'a': 1}}}))
+
+    assert main(('tocsv', f1.strpath, '-o', f2.strpath)) == 0
+    assert f2.read() == ''
