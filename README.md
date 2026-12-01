@@ -45,11 +45,19 @@ valid JSON. The examples below are pretty-printed for readability.
 
 ## CLI
 
+The `pyondb` command requires the optional `cli` extra:
+
+```bash
+pip install 'pyondb[cli]'
+```
+
 ```bash
 pyondb --info
 pyondb --engine orjson show test.json
 pyondb migrate old.json new.json --indent 2
 ```
+
+Without the extra, the `pyondb` command prints an install hint and exits 2.
 
 ## The new DB schema
 
