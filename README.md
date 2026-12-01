@@ -1,23 +1,49 @@
 ## PyONDB
 
-## JSON output
+PyONDB (Python Object Notation DataBase) stores data in JSON files.
 
-PyonDB uses [orjson](https://github.com/ijl/orjson). DB files are written as
-compact JSON by default. Pass a positive `indent` to `PyonDB` or `--indent 2`
-to `pyondb migrate` for 2-space pretty output. The examples below are
-pretty-printed for readability.
+## Installation
 
-orjson is stricter than the standard library in some ways:
+```bash
+pip install pyondb
+pip install 'pyondb[ujson]'    # optional ujson engine
+pip install 'pyondb[orjson]'   # optional orjson engine
+pip install 'pyondb[all]'      # all optional engines and prettytable
+```
 
-- Non-string dict keys and integers outside the 64-bit range are rejected on
-  write.
-- PyonDB rejects `NaN`, `Infinity`, and `-Infinity` because orjson would
-  otherwise silently serialize them as `null`.
-- DB files written by older versions containing bare `NaN`/`Infinity` are not
-  valid JSON and will fail to load; convert them before upgrading.
-- Integers larger than the 64-bit range in legacy files may be read back as
-  floats, losing precision.
-- UTF-8 is written directly instead of being escaped as `\u` sequences.
+## Engines
+
+`PyonDB` defaults to the standard-library `json` engine.
+
+```python
+from pyondb import PyonDB
+
+db = PyonDB('test.json')                  # stdlib json
+db = PyonDB('test.json', engine='ujson')  # requires pyondb[ujson]
+db = PyonDB('test.json', engine='orjson') # requires pyondb[orjson]
+```
+
+Supported engines are `json`, `ujson`, and `orjson`. Selecting an engine whose
+optional dependency is not installed raises an `ImportError` with the install
+command.
+
+All engines write compact JSON by default. `PyonDB` has no `indent` option; use
+`pyondb migrate --indent N` when you need pretty-printed output. `orjson` only
+supports 2-space pretty output.
+
+The drivers enforce a portable subset so a database written by one engine can
+be read by the others: finite floats, string dictionary keys, and 64-bit
+integers. `NaN`, `Infinity`, and `-Infinity` are rejected rather than written as
+`null`. UTF-8 is written directly instead of being escaped as `\u` sequences.
+The examples below are pretty-printed for readability.
+
+## CLI
+
+```bash
+pyondb --info
+pyondb --engine orjson show test.json
+pyondb migrate old.json new.json --indent 2
+```
 
 ## The new DB schema
 

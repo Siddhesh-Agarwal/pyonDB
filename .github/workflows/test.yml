@@ -46,13 +46,19 @@ jobs:
           uv pip install --python /tmp/wheel-check/bin/python dist/*.whl
       - name: Check console script and version
         run: |
-          expected="$(/tmp/wheel-check/bin/python -c "from importlib.metadata import version; print(version('pyondb-v2'))")"
+          expected="$(/tmp/wheel-check/bin/python -c "from importlib.metadata import version; print(version('pyondb'))")"
           actual="$(/tmp/wheel-check/bin/pyondb --info | head -n1)"
-          test "$actual" = "PyonDB - $expected"
-          /tmp/wheel-check/bin/pyondb --info | grep -q "using 'orjson' JSON parser"
+          test "$actual" = "PyONDB - $expected"
+          /tmp/wheel-check/bin/pyondb --info | grep -q "using 'json' JSON parser"
       - name: Check wheel contents
         run: |
           python -m zipfile -l dist/*.whl | grep -q 'pyondb/py.typed'
           python -m zipfile -l dist/*.whl | grep -q 'licenses/LICENSE'
       - name: Check sdist contents
         run: tar -tzf dist/*.tar.gz | grep -q 'tests/test_db_add.py'
+      - name: Check optional engines
+        run: |
+          wheel="$(ls dist/*.whl)"
+          uv pip install --python /tmp/wheel-check/bin/python "${wheel}[all]"
+          /tmp/wheel-check/bin/pyondb --engine ujson --info | grep -q "using 'ujson' JSON parser"
+          /tmp/wheel-check/bin/pyondb --engine orjson --info | grep -q "using 'orjson' JSON parser"

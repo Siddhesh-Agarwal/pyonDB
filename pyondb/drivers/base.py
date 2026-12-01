@@ -8,16 +8,14 @@ class BaseDriver(ABC):
     name: str
 
     @abstractmethod
-    def loads(self, data: bytes) -> Any:
-        ...
+    def loads(self, data: bytes) -> Any: ...
 
     def dumps(self, data: Any, indent: int = 0) -> bytes:
         _validate(data)
         return self._dumps(data, indent)
 
     @abstractmethod
-    def _dumps(self, data: Any, indent: int) -> bytes:
-        ...
+    def _dumps(self, data: Any, indent: int) -> bytes: ...
 
 
 def _validate(value: Any) -> None:
