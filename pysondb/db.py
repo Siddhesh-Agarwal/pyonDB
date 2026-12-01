@@ -1,4 +1,3 @@
-import json
 import uuid
 from copy import deepcopy
 from pathlib import Path
@@ -7,12 +6,7 @@ from typing import List
 from typing import Optional
 from typing import Union
 
-try:
-    import ujson
-
-    UJSON = True
-except ImportError:
-    UJSON = False
+import orjson
 
 from pysondb.db_types import DBSchemaType
 from pysondb.db_types import IdGeneratorType
@@ -26,7 +20,7 @@ from pysondb.errors import UnknownKeyError
 
 
 class PysonDB:
-    def __init__(self, filename: str, auto_update: bool = True, indent: int = 4) -> None:
+    def __init__(self, filename: str, auto_update: bool = True, indent: int = 0) -> None:
         self.filename = filename
         self.auto_update = auto_update
         self._au_memory: DBSchemaType = {'version': 2, 'keys': [], 'data': {}}
@@ -38,21 +32,16 @@ class PysonDB:
 
     def _load_file(self) -> DBSchemaType:
         if self.auto_update:
-            with open(self.filename, encoding='utf-8', mode='r') as f:
-                if UJSON:
-                    return ujson.load(f)
-                else:
-                    return json.load(f)
+            with open(self.filename, mode='rb') as f:
+                return orjson.loads(f.read())
         else:
             return deepcopy(self._au_memory)
 
     def _dump_file(self, data: DBSchemaType) -> None:
         if self.auto_update:
-            with open(self.filename, encoding='utf-8', mode='w') as f:
-                if UJSON:
-                    ujson.dump(data, f, indent=self.indent)
-                else:
-                    json.dump(data, f, indent=self.indent)
+            option = orjson.OPT_INDENT_2 if self.indent else None
+            with open(self.filename, mode='wb') as f:
+                f.write(orjson.dumps(data, option=option))
         else:
             self._au_memory = deepcopy(data)
         return None

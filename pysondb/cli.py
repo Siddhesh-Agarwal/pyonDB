@@ -6,16 +6,10 @@ from importlib.metadata import version as package_version
 from typing import Optional
 from typing import Sequence
 
-from pysondb import db
 from pysondb.utils import merge_n_db
 from pysondb.utils import migrate
 from pysondb.utils import print_db_as_table
 from pysondb.utils import purge_db
-
-try:
-    import ujson as json  # noqa: F811
-except ImportError:
-    import json
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -41,10 +35,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     if args.info:
         print(f'PysonDB - {package_version("pysondb-v2")}')
-        if db.UJSON:
-            print("using 'ujson' JSON parser")
-        else:
-            print('using builtin JSON parser')
+        print("using 'orjson' JSON parser")
         return 0
 
     if args.sub == 'migrate':

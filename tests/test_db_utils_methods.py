@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import orjson
+
 from pysondb.db import PysonDB
 from pysondb.db_types import DBSchemaType
 
@@ -20,11 +22,19 @@ def test_load(tmpdir):
 
 
 def test_dump(tmpdir):
-    f = tmpdir.join('test.py')
+    f = tmpdir.join('test.json')
 
     db = PysonDB(f.strpath)
     db._dump_file(SAMPLE_DATA)
-    assert f.read() == json.dumps(SAMPLE_DATA, indent=4)
+    assert f.read() == orjson.dumps(SAMPLE_DATA).decode('utf-8')
+
+
+def test_dump_with_indent(tmpdir):
+    f = tmpdir.join('test.json')
+
+    db = PysonDB(f.strpath, indent=2)
+    db._dump_file(SAMPLE_DATA)
+    assert f.read() == orjson.dumps(SAMPLE_DATA, option=orjson.OPT_INDENT_2).decode('utf-8')
 
 
 def test_gen_file_file_exists(tmpdir):
@@ -40,4 +50,4 @@ def test_gen_file_file_does_not_exist(tmp_path):
     PysonDB(filename)
 
     assert Path(filename).is_file()
-    assert filename.read_text() == json.dumps({'version': 2, 'keys': [], 'data': {}}, indent=4)
+    assert filename.read_text() == orjson.dumps({'version': 2, 'keys': [], 'data': {}}).decode('utf-8')
