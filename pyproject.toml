@@ -21,12 +21,11 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = ["orjson>=3.10,<4"]
 
 [project.optional-dependencies]
-ujson = ["ujson>=5.2.0"]
 prettytable = ["prettytable>=3.3.0"]
-all = ["ujson>=5.2.0", "prettytable>=3.3.0"]
+all = ["prettytable>=3.3.0"]
 
 [project.scripts]
 pysondb = "pysondb.cli:main"
@@ -42,7 +41,6 @@ dev = [
     "pytest-mock>=3",
     "ruff>=0.15",
     "ty>=0.0.107",
-    "ujson>=5.2.0",
 ]
 
 [tool.uv.build-backend]
