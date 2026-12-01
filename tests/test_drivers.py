@@ -1,3 +1,8 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import cast
+from uuid import UUID
+
 import pytest
 
 from pyondb.drivers import JSONDriver
@@ -43,16 +48,36 @@ def test_rejects_large_int(driver):
         driver.dumps({'a': 2**70})
 
 
+@pytest.mark.parametrize(
+    'value',
+    [
+        Decimal('NaN'),
+        Decimal('1e999'),
+        datetime(2020, 1, 1),
+        UUID('12345678-1234-5678-1234-567812345678'),
+    ],
+)
+def test_rejects_non_portable_types(driver, value):
+    with pytest.raises(TypeError, match='unsupported'):
+        driver.dumps({'a': value})
+
+
 def test_get_driver():
     assert isinstance(get_driver('json'), JSONDriver)
     assert isinstance(get_driver('JSON'), JSONDriver)
     with pytest.raises(ValueError, match='unknown engine'):
         get_driver('sqlite')
+    with pytest.raises(ValueError, match='unknown engine'):
+        get_driver(cast(str, None))
 
 
 def test_missing_optional_engine(monkeypatch):
+    import pyondb.drivers.orjson_driver as orjson_driver
     import pyondb.drivers.ujson_driver as ujson_driver
 
     monkeypatch.setattr(ujson_driver, '_ujson', None)
+    monkeypatch.setattr(orjson_driver, '_orjson', None)
     with pytest.raises(ImportError, match=r'pyondb\[ujson\]'):
         ujson_driver.UJSONDriver()
+    with pytest.raises(ImportError, match=r'pyondb\[orjson\]'):
+        orjson_driver.ORJSONDriver()

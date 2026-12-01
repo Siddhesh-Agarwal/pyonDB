@@ -11,10 +11,12 @@ _DRIVERS = {
 
 
 def get_driver(engine: str = 'json') -> BaseDriver:
+    choices = ', '.join(sorted(_DRIVERS))
+    if not isinstance(engine, str):
+        raise ValueError(f'unknown engine {engine!r}; choose from {choices}')
     try:
         driver_cls = _DRIVERS[engine.lower()]
     except KeyError:
-        choices = ', '.join(sorted(_DRIVERS))
         raise ValueError(f'unknown engine {engine!r}; choose from {choices}') from None
     return driver_cls()
 

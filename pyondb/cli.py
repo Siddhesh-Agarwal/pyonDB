@@ -26,7 +26,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         '--indent',
         type=int,
         default=0,
-        help='pretty-print the output DB with 2 spaces when positive',
+        help='pretty-print the output DB with N spaces (orjson uses 2)',
     )
     show = sub.add_parser('show', help='Pretty print a DB')
     show.add_argument('db', help='the path to the db to print as a table')

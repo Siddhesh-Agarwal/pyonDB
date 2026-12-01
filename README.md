@@ -6,9 +6,10 @@ PyONDB (Python Object Notation DataBase) stores data in JSON files.
 
 ```bash
 pip install pyondb
+pip install 'pyondb[cli]'      # optional CLI (typer)
 pip install 'pyondb[ujson]'    # optional ujson engine
 pip install 'pyondb[orjson]'   # optional orjson engine
-pip install 'pyondb[all]'      # all optional engines and prettytable
+pip install 'pyondb[all]'      # all optional engines, CLI, and prettytable
 ```
 
 ## Engines
@@ -32,10 +33,15 @@ All engines write compact JSON by default. `PyonDB` has no `indent` option; use
 supports 2-space pretty output.
 
 The drivers enforce a portable subset so a database written by one engine can
-be read by the others: finite floats, string dictionary keys, and 64-bit
-integers. `NaN`, `Infinity`, and `-Infinity` are rejected rather than written as
-`null`. UTF-8 is written directly instead of being escaped as `\u` sequences.
-The examples below are pretty-printed for readability.
+be read by the others. Supported values are `None`, `bool`, `int`, `float`,
+`str`, `list`, `tuple`, and `dict` with string keys. Other types such as
+`Decimal`, `datetime`, and `UUID` are rejected.
+
+Integers must fit in the 64-bit range. `NaN`, `Infinity`, and `-Infinity` are
+rejected rather than written as `null`. UTF-8 is written directly instead of
+being escaped as `\u` sequences. Legacy files containing bare `NaN`/`Infinity`
+may load with the `json` or `ujson` engines but not with `orjson`; they are not
+valid JSON. The examples below are pretty-printed for readability.
 
 ## CLI
 
@@ -51,7 +57,7 @@ pyondb migrate old.json new.json --indent 2
 
 {
     "version": 2,
-    "keys" ["a", "b", "c"],
+    "keys": ["a", "b", "c"],
     "data": {
         "384753047545745": {
             "a": 1,

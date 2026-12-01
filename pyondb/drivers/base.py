@@ -19,17 +19,24 @@ class BaseDriver(ABC):
 
 
 def _validate(value: Any) -> None:
+    if value is None or isinstance(value, (str, bool)):
+        return
+    if isinstance(value, int):
+        if not (-(2**63) <= value <= (2**64 - 1)):
+            raise TypeError('integers must fit in the 64-bit range')
+        return
     if isinstance(value, float):
         if not math.isfinite(value):
             raise ValueError('non-finite floats (NaN/Infinity) are not supported')
-    elif isinstance(value, int) and not isinstance(value, bool):
-        if not (-(2**63) <= value <= (2**64 - 1)):
-            raise TypeError('integers must fit in the 64-bit range')
-    elif isinstance(value, dict):
+        return
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            _validate(item)
+        return
+    if isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str):
                 raise TypeError('JSON object keys must be str')
             _validate(item)
-    elif isinstance(value, (list, tuple)):
-        for item in value:
-            _validate(item)
+        return
+    raise TypeError(f'unsupported JSON value type: {type(value).__name__}')

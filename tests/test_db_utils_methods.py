@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,17 @@ def test_dump_rejects_non_string_key_without_truncating(tmpdir):
     data: dict[str, Any] = {'version': 2, 'keys': ['a'], 'data': {'1': {1: 'a'}}}
 
     with pytest.raises(TypeError):
+        db._dump_file(data)
+    assert f.read() == original
+
+
+def test_dump_rejects_unsupported_type_without_truncating(tmpdir):
+    f = tmpdir.join('test.json')
+    db = PyonDB(f.strpath)
+    original = f.read()
+    data: dict[str, Any] = {'version': 2, 'keys': ['a'], 'data': {'1': {'a': Decimal('1')}}}
+
+    with pytest.raises(TypeError, match='unsupported'):
         db._dump_file(data)
     assert f.read() == original
 

@@ -59,3 +59,12 @@ def test_cli_migrate_indent(tmpdir):
 
     assert main(('migrate', old.strpath, new.strpath, '--indent', '2')) == 0
     assert new.read() == json.dumps(MIGRATED_DATA, indent=2, ensure_ascii=False)
+
+
+def test_cli_migrate_indent_four(tmpdir):
+    old = tmpdir.join('old.json')
+    new = tmpdir.join('new.json')
+    old.write(json.dumps(OLD_DATA))
+
+    assert main(('migrate', old.strpath, new.strpath, '--indent', '4')) == 0
+    assert new.read() == json.dumps(MIGRATED_DATA, indent=4, ensure_ascii=False)
