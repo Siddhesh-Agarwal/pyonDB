@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import sys
+from importlib.metadata import version as package_version
 from typing import Optional
 from typing import Sequence
 
@@ -39,7 +40,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     args = parser.parse_args(argv)
     if args.info:
-        print('PysonDB - 2.0.0')
+        print(f'PysonDB - {package_version("pysondb-v2")}')
         if db.UJSON:
             print("using 'ujson' JSON parser")
         else:
