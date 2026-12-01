@@ -17,6 +17,8 @@ from pysondb.db_types import SingleDataType
 from pysondb.errors import IdDoesNotExistError
 from pysondb.errors import SchemaTypeError
 from pysondb.errors import UnknownKeyError
+from pysondb.json_utils import serialize
+from pysondb.json_utils import write
 
 
 class PysonDB:
@@ -39,9 +41,7 @@ class PysonDB:
 
     def _dump_file(self, data: DBSchemaType) -> None:
         if self.auto_update:
-            option = orjson.OPT_INDENT_2 if self.indent else None
-            with open(self.filename, mode='wb') as f:
-                f.write(orjson.dumps(data, option=option))
+            write(self.filename, serialize(data, self.indent))
         else:
             self._au_memory = deepcopy(data)
         return None

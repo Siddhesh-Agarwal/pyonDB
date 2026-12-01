@@ -3,10 +3,21 @@
 ## JSON output
 
 PysonDB uses [orjson](https://github.com/ijl/orjson). DB files are written as
-compact JSON by default. Pass `indent=2` to `PysonDB` or `--indent 2` to
-`pysondb migrate` for 2-space pretty output. orjson is stricter than the
-standard library: it rejects `NaN`/`Infinity` and non-string dict keys, and
-writes raw UTF-8. The examples below are pretty-printed for readability.
+compact JSON by default. Pass a positive `indent` to `PysonDB` or `--indent 2`
+to `pysondb migrate` for 2-space pretty output. The examples below are
+pretty-printed for readability.
+
+orjson is stricter than the standard library in some ways:
+
+- Non-string dict keys and integers outside the 64-bit range are rejected on
+  write.
+- PysonDB rejects `NaN`, `Infinity`, and `-Infinity` because orjson would
+  otherwise silently serialize them as `null`.
+- DB files written by older versions containing bare `NaN`/`Infinity` are not
+  valid JSON and will fail to load; convert them before upgrading.
+- Integers larger than the 64-bit range in legacy files may be read back as
+  floats, losing precision.
+- UTF-8 is written directly instead of being escaped as `\u` sequences.
 
 ## The new DB schema
 

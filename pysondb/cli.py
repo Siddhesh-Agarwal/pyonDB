@@ -7,6 +7,8 @@ from typing import Sequence
 
 import orjson
 
+from pysondb.json_utils import serialize
+from pysondb.json_utils import write
 from pysondb.utils import merge_n_db
 from pysondb.utils import migrate
 from pysondb.utils import print_db_as_table
@@ -25,7 +27,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         '--indent',
         type=int,
         default=0,
-        help='pretty-print the output DB with 2 spaces when non-zero',
+        help='pretty-print the output DB with 2 spaces when positive',
     )
     show = sub.add_parser('show', help='Pretty print a DB')
     show.add_argument('db', help='the path to the db to print as a table')
@@ -47,9 +49,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.sub == 'migrate':
         with open(args.old, mode='rb') as f:
             new_data = migrate(orjson.loads(f.read()))
-        option = orjson.OPT_INDENT_2 if args.indent else None
-        with open(args.new, mode='wb') as f:
-            f.write(orjson.dumps(new_data, option=option))
+        write(args.new, serialize(new_data, args.indent))
         return 0
 
     if args.sub == 'show':
@@ -69,10 +69,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return err_code
 
         else:
-            with open(args.output, mode='wb') as f:
-                f.write(orjson.dumps(new_db))
-                print("DB's merged successfully")
-                return err_code
+            write(args.output, serialize(new_db))
+            print("DB's merged successfully")
+            return err_code
 
     if args.sub == 'tocsv':
         with open(args.db_file, mode='rb') as f:
@@ -88,9 +87,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
 
     if args.sub == 'purge':
-        with open(args.db_file, mode='wb') as f:
-            new_p_data = purge_db({})
-            f.write(orjson.dumps(new_p_data))
+        new_p_data = purge_db({})
+        write(args.db_file, serialize(new_p_data))
         return 0
     return 0
 
