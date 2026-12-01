@@ -35,7 +35,7 @@ all = ["typer>=0.28,<0.29", "prettytable>=3.3.0", "ujson>=5.2.0", "orjson>=3.10,
 pyondb = "pyondb.cli_entry:main"
 
 [project.urls]
-Homepage = "https://github.com/pysonDB/pysonDB-v2"
+Homepage = "https://github.com/Siddhesh-Agarwal/pyondb"
 
 [dependency-groups]
 dev = [

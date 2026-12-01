@@ -401,4 +401,4 @@ uv run ruff format .
 uv run ty check
 ```
 
-For more docs click [here](https://github.com/pysonDB/pysonDB-v2/tree/master/docs)
+For more docs click [here](https://github.com/Siddhesh-Agarwal/pyondb/tree/main/docs)
