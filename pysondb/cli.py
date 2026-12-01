@@ -12,7 +12,7 @@ from pysondb.utils import print_db_as_table
 from pysondb.utils import purge_db
 
 try:
-    import ujson as json  # type:ignore  # noqa: F811
+    import ujson as json  # noqa: F811
 except ImportError:
     import json
 

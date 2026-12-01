@@ -1,5 +1,6 @@
 import json
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -45,7 +46,7 @@ def test_add_unknown_key_error(tmpdir):
 
 
 def test_schema_type_error(tmpdir):
-    new_test_data = deepcopy(TEST_DATA)
+    new_test_data: dict[str, Any] = deepcopy(TEST_DATA)
     new_test_data['keys'] = 'test'
 
     f = tmpdir.join('test.json')
