@@ -330,4 +330,16 @@ db.purge()
         "data": {}
     }
 
+## Development
+
+Requires Python 3.10 or newer.
+
+```bash
+uv sync
+uv run pytest
+uv run ruff check .
+uv run ruff format .
+uv run ty check
+```
+
 For more docs click [here](https://github.com/pysonDB/pysonDB-v2/tree/master/docs)
