@@ -3,17 +3,7 @@ from pathlib import Path
 
 from pysondb.db import PysonDB
 
-
-TEST_FINAL_DATA = {
-    'version': 2,
-    'keys': ['age', 'name'],
-    'data': {
-        '0': {
-            'age': 3,
-            'name': 'test'
-        }
-    }
-}
+TEST_FINAL_DATA = {'version': 2, 'keys': ['age', 'name'], 'data': {'0': {'age': 3, 'name': 'test'}}}
 
 
 def _new_gen_id(n):
@@ -26,9 +16,7 @@ def test_autoupdate(tmpdir, mocker):
     _ids = _new_gen_id(0)
     mocker.patch('pysondb.db.PysonDB._gen_id', wraps=lambda: next(_ids))
     db = PysonDB(f.strpath, auto_update=False)
-    db.add({
-        'name': 'test', 'age': 3
-    })
+    db.add({'name': 'test', 'age': 3})
 
     assert db.auto_update is False
     assert db._au_memory == TEST_FINAL_DATA
@@ -52,9 +40,7 @@ def test_autoupdate_commit(tmpdir, mocker):
     _ids = _new_gen_id(0)
     mocker.patch('pysondb.db.PysonDB._gen_id', wraps=lambda: next(_ids))
     db = PysonDB(f.strpath, auto_update=False)
-    db.add({
-        'name': 'test', 'age': 3
-    })
+    db.add({'name': 'test', 'age': 3})
     db.commit()
 
     assert db.auto_update is False

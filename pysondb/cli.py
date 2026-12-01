@@ -19,28 +19,21 @@ except ImportError:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--info', action='store_true',
-                        help='Get the pysondb version info and the JSON parser info')
+    parser.add_argument('--info', action='store_true', help='Get the pysondb version info and the JSON parser info')
 
     sub = parser.add_subparsers(dest='sub')
     migrate_cmd = sub.add_parser('migrate', help='convert a v1 DB to v2')
-    migrate_cmd.add_argument(
-        'old', help='the path to the db with the old schema')
-    migrate_cmd.add_argument(
-        'new', help='the path to the file to put the db with the new schema')
-    migrate_cmd.add_argument('--indent', type=int,
-                             default=4, help='set the indent of the output DB')
+    migrate_cmd.add_argument('old', help='the path to the db with the old schema')
+    migrate_cmd.add_argument('new', help='the path to the file to put the db with the new schema')
+    migrate_cmd.add_argument('--indent', type=int, default=4, help='set the indent of the output DB')
     show = sub.add_parser('show', help='Pretty print a DB')
     show.add_argument('db', help='the path to the db to print as a table')
-    merge = sub.add_parser(
-        'merge', help='merge two or more DB with the same keys')
+    merge = sub.add_parser('merge', help='merge two or more DB with the same keys')
     merge.add_argument('filenames', nargs='*')
-    merge.add_argument('--output', '-o', required=True,
-                       help='The name of the output JSON file.')
+    merge.add_argument('--output', '-o', required=True, help='The name of the output JSON file.')
     to_csv = sub.add_parser('tocsv', help='convert the DB to a csv file')
     to_csv.add_argument('db_file', help='The DB file to convert to CSV')
-    to_csv.add_argument(
-        '--output', '-o', help='The name fo the output csv file')
+    to_csv.add_argument('--output', '-o', help='The name fo the output csv file')
     purge = sub.add_parser('purge', help='purge / empty the whole DB')
     purge.add_argument('db_file', help='The DB file to purge')
 
@@ -79,7 +72,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             with open(args.output, 'w', encoding='utf-8') as f:
                 json.dump(new_db, f)
-                print('DB\'s merged successfully')
+                print("DB's merged successfully")
                 return err_code
 
     if args.sub == 'tocsv':

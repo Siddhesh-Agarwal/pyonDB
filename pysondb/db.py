@@ -7,9 +7,9 @@ from typing import List
 from typing import Optional
 from typing import Union
 
-
 try:
     import ujson
+
     UJSON = True
 except ImportError:
     UJSON = False
@@ -17,16 +17,15 @@ except ImportError:
 from pysondb.db_types import DBSchemaType
 from pysondb.db_types import IdGeneratorType
 from pysondb.db_types import NewKeyValidTypes
-from pysondb.db_types import SingleDataType
-from pysondb.db_types import ReturnWithIdType
 from pysondb.db_types import QueryType
+from pysondb.db_types import ReturnWithIdType
+from pysondb.db_types import SingleDataType
 from pysondb.errors import IdDoesNotExistError
 from pysondb.errors import SchemaTypeError
 from pysondb.errors import UnknownKeyError
 
 
 class PysonDB:
-
     def __init__(self, filename: str, auto_update: bool = True, indent: int = 4) -> None:
         self.filename = filename
         self.auto_update = auto_update
@@ -62,9 +61,7 @@ class PysonDB:
         if self.auto_update:
             if not Path(self.filename).is_file():
                 self.lock.acquire()
-                self._dump_file(
-                    {'version': 2, 'keys': [], 'data': {}}
-                )
+                self._dump_file({'version': 2, 'keys': [], 'data': {}})
                 self.lock.release()
 
     def _gen_id(self) -> str:
@@ -98,8 +95,7 @@ class PysonDB:
 
             keys = db_data['keys']
             if not isinstance(keys, list):
-                raise SchemaTypeError(
-                    f"keys must be of type 'list' and not {type(keys)}")
+                raise SchemaTypeError(f"keys must be of type 'list' and not {type(keys)}")
             if len(keys) == 0:
                 db_data['keys'] = sorted(list(data.keys()))
             else:
@@ -111,8 +107,7 @@ class PysonDB:
 
             _id = str(self._id_generator())
             if not isinstance(db_data['data'], dict):
-                raise SchemaTypeError(
-                    'data key in the db must be of type "dict"')
+                raise SchemaTypeError('data key in the db must be of type "dict"')
 
             db_data['data'][_id] = data
             self._dump_file(db_data)
@@ -124,12 +119,10 @@ class PysonDB:
             return None
 
         if not isinstance(data, list):
-            raise TypeError(
-                f'data must be of type "list" and not {type(data)}')
+            raise TypeError(f'data must be of type "list" and not {type(data)}')
 
         if not all(isinstance(i, dict) for i in data):
-            raise TypeError(
-                'all the new data in the data list must of type dict')
+            raise TypeError('all the new data in the data list must of type dict')
 
         with self.lock:
             new_data: SingleDataType = {}
@@ -141,8 +134,7 @@ class PysonDB:
                 db_data['keys'] = sorted(list(data[0].keys()))
                 keys = db_data['keys']
             if not isinstance(keys, list):
-                raise SchemaTypeError(
-                    f"keys must of type 'list' and not {type(keys)}")
+                raise SchemaTypeError(f"keys must of type 'list' and not {type(keys)}")
 
             for d in data:
                 if not sorted(keys) == sorted(d.keys()):
@@ -152,8 +144,7 @@ class PysonDB:
                     )
 
             if not isinstance(db_data['data'], dict):
-                raise SchemaTypeError(
-                    'data key in the db must be of type "dict"')
+                raise SchemaTypeError('data key in the db must be of type "dict"')
 
             for d in data:
                 _id = str(self._id_generator())
@@ -170,12 +161,10 @@ class PysonDB:
             data = file_data['data']
             existing_keys = file_data['keys']
             if not isinstance(existing_keys, list):
-                raise SchemaTypeError(
-                    f"keys must be of type 'list' and not {type(existing_keys)}")
+                raise SchemaTypeError(f"keys must be of type 'list' and not {type(existing_keys)}")
             if not set(keys).issubset(existing_keys):
                 raise UnknownKeyError(
-                    f'Unrecognized key(s) {set(keys) ^ set(existing_keys)}'
-                    '(Unable to find the key(s) in the DB)'
+                    f'Unrecognized key(s) {set(keys) ^ set(existing_keys)}(Unable to find the key(s) in the DB)'
                 )
             if isinstance(data, dict):
                 return {k: {i: v[i] for i in keys} for k, v in data.items()}
@@ -190,8 +179,7 @@ class PysonDB:
 
     def get_by_id(self, id: str) -> SingleDataType:
         if not isinstance(id, str):
-            raise TypeError(
-                f'id must be of type "str" and not {type(id)}')
+            raise TypeError(f'id must be of type "str" and not {type(id)}')
 
         with self.lock:
             data = self._load_file()['data']
@@ -199,16 +187,13 @@ class PysonDB:
                 if id in data:
                     return data[id]
                 else:
-                    raise IdDoesNotExistError(
-                        f'{id!r} does not exists in the DB')
+                    raise IdDoesNotExistError(f'{id!r} does not exists in the DB')
             else:
-                raise SchemaTypeError(
-                    '"data" key in the DB must be of type dict')
+                raise SchemaTypeError('"data" key in the DB must be of type dict')
 
     def get_by_query(self, query: QueryType) -> ReturnWithIdType:
         if not callable(query):
-            raise TypeError(
-                f'"query" must be a callable and not {type(query)!r}')
+            raise TypeError(f'"query" must be a callable and not {type(query)!r}')
 
         with self.lock:
             new_data: ReturnWithIdType = {}
@@ -223,8 +208,7 @@ class PysonDB:
 
     def update_by_id(self, id: str, new_data: object) -> SingleDataType:
         if not isinstance(new_data, dict):
-            raise TypeError(
-                f'new_data must be of type dict and not {type(new_data)!r}')
+            raise TypeError(f'new_data must be of type dict and not {type(new_data)!r}')
 
         with self.lock:
             data = self._load_file()
@@ -232,16 +216,13 @@ class PysonDB:
 
             if isinstance(keys, list):
                 if not all(i in keys for i in new_data):
-                    raise UnknownKeyError(
-                        f'Unrecognized key(s) {[i for i in new_data if i not in keys]}')
+                    raise UnknownKeyError(f'Unrecognized key(s) {[i for i in new_data if i not in keys]}')
 
             if not isinstance(data['data'], dict):
-                raise SchemaTypeError(
-                    'the value for the data keys in the DB must be of type dict')
+                raise SchemaTypeError('the value for the data keys in the DB must be of type dict')
 
             if id not in data['data']:
-                raise IdDoesNotExistError(
-                    f'The id {id!r} does noe exists in the DB')
+                raise IdDoesNotExistError(f'The id {id!r} does noe exists in the DB')
 
             data['data'][id] = {**data['data'][id], **new_data}
 
@@ -250,12 +231,10 @@ class PysonDB:
 
     def update_by_query(self, query: QueryType, new_data: object) -> List[str]:
         if not callable(query):
-            raise TypeError(
-                f'"query" must be a callable and not {type(query)!r}')
+            raise TypeError(f'"query" must be a callable and not {type(query)!r}')
 
         if not isinstance(new_data, dict):
-            raise TypeError(
-                f'"new_data" must be of type dict and not f{type(new_data)!r}')
+            raise TypeError(f'"new_data" must be of type dict and not f{type(new_data)!r}')
 
         with self.lock:
             updated_keys = []
@@ -264,12 +243,10 @@ class PysonDB:
 
             if isinstance(keys, list):
                 if not all(i in keys for i in new_data):
-                    raise UnknownKeyError(
-                        f'Unrecognized / missing key(s) {[i for i in new_data if i not in keys]}')
+                    raise UnknownKeyError(f'Unrecognized / missing key(s) {[i for i in new_data if i not in keys]}')
 
             if not isinstance(db_data['data'], dict):
-                raise SchemaTypeError(
-                    'The data key in the DB must be of type dict')
+                raise SchemaTypeError('The data key in the DB must be of type dict')
 
             for key, value in db_data['data'].items():
                 if query(value):
@@ -283,8 +260,7 @@ class PysonDB:
         with self.lock:
             data = self._load_file()
             if not isinstance(data['data'], dict):
-                raise SchemaTypeError(
-                    '"data" key in the DB must be of type dict')
+                raise SchemaTypeError('"data" key in the DB must be of type dict')
             if id not in data['data']:
                 raise IdDoesNotExistError(f'ID {id} does not exists in the DB')
             del data['data'][id]
@@ -293,14 +269,12 @@ class PysonDB:
 
     def delete_by_query(self, query: QueryType) -> List[str]:
         if not callable(query):
-            raise TypeError(
-                f'"query" must be a callable and not {type(query)!r}')
+            raise TypeError(f'"query" must be a callable and not {type(query)!r}')
 
         with self.lock:
             data = self._load_file()
             if not isinstance(data['data'], dict):
-                raise SchemaTypeError(
-                    '"data" key in the DB must be of type dict')
+                raise SchemaTypeError('"data" key in the DB must be of type dict')
             ids_to_delete = []
             for id, value in data['data'].items():
                 if query(value):
@@ -315,11 +289,9 @@ class PysonDB:
         with self.lock:
             data = self._load_file()
             if not isinstance(data['data'], dict):
-                raise SchemaTypeError(
-                    '"data" key in the DB must be of type dict')
+                raise SchemaTypeError('"data" key in the DB must be of type dict')
             if not isinstance(data['keys'], list):
-                raise SchemaTypeError(
-                    '"key" key in the DB must be of type dict')
+                raise SchemaTypeError('"key" key in the DB must be of type dict')
             data['data'] = {}
             data['keys'] = []
             self._dump_file(data)
@@ -328,8 +300,7 @@ class PysonDB:
 
         if default is not None:
             if not isinstance(default, (list, str, int, bool, dict)):
-                raise TypeError(
-                    f'default field must be of any of (list, int, str, bool, dict) but for {type(default)}')
+                raise TypeError(f'default field must be of any of (list, int, str, bool, dict) but for {type(default)}')
 
         with self.lock:
             data = self._load_file()

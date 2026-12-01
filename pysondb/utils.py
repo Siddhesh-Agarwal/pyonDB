@@ -6,6 +6,7 @@ from typing import Union
 
 try:
     from prettytable import PrettyTable
+
     PRETTYTABLE = True
 except ImportError:
     PRETTYTABLE = False
@@ -13,20 +14,8 @@ except ImportError:
 from pysondb.db_types import DBSchemaType
 from pysondb.db_types import SingleDataType
 
-
 OldDataType = Dict[str, List[Dict[str, Any]]]
-NewDataType = Dict[
-    str,
-    Union[
-        int,
-        str,
-        List[str],
-        Dict[
-            str,
-            Any
-        ]
-    ]
-]
+NewDataType = Dict[str, Union[int, str, List[str], Dict[str, Any]]]
 
 
 def migrate(old_db_data: OldDataType) -> NewDataType:
@@ -75,7 +64,7 @@ def merge_n_db(*dbs: DBSchemaType) -> Tuple[DBSchemaType, str, int]:
             if not keys:
                 keys = db['keys']
             if db['keys'] != keys:
-                return {}, 'All the DB\'s must have the same keys', 1
+                return {}, "All the DB's must have the same keys", 1
 
         if isinstance(db['data'], dict):
             data = {**data, **db['data']}

@@ -6,20 +6,10 @@ from pysondb.db import PysonDB
 from pysondb.errors import IdDoesNotExistError
 from pysondb.errors import UnknownKeyError
 
-
 TEST_DATA = {
     'version': 2,
     'keys': ['age', 'name'],
-    'data': {
-        '2352346': {
-            'age': 4,
-            'name': 'mathew_first'
-        },
-        '1234567': {
-            'age': 9,
-            'name': 'new_user'
-        }
-    }
+    'data': {'2352346': {'age': 4, 'name': 'mathew_first'}, '1234567': {'age': 9, 'name': 'new_user'}},
 }
 
 
@@ -29,8 +19,11 @@ def test_update_by_id(tmpdir):
     db = PysonDB(f.strpath)
 
     db.update_by_id('1234567', {'age': 69})
-    assert json.loads(f.read()) == {'version': 2, 'keys': ['age', 'name'], 'data': {'2352346': {
-        'age': 4, 'name': 'mathew_first'}, '1234567': {'age': 69, 'name': 'new_user'}}}
+    assert json.loads(f.read()) == {
+        'version': 2,
+        'keys': ['age', 'name'],
+        'data': {'2352346': {'age': 4, 'name': 'mathew_first'}, '1234567': {'age': 69, 'name': 'new_user'}},
+    }
 
 
 def test_update_by_id_id_does_not_exists(tmpdir):

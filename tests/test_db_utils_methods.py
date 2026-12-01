@@ -4,17 +4,10 @@ from pathlib import Path
 from pysondb.db import PysonDB
 from pysondb.db_types import DBSchemaType
 
-
 SAMPLE_DATA: DBSchemaType = {
     'version': 2,
     'keys': ['a', 'b', 'c'],
-    'data': {
-        '384753047545745': {
-            'a': 1,
-            'b': 'something',
-            'c': True
-        }
-    }
+    'data': {'384753047545745': {'a': 1, 'b': 'something', 'c': True}},
 }
 
 
@@ -47,5 +40,4 @@ def test_gen_file_file_does_not_exist(tmp_path):
     PysonDB(filename)
 
     assert Path(filename).is_file()
-    assert filename.read_text() == json.dumps(
-        {'version': 2, 'keys': [], 'data': {}}, indent=4)
+    assert filename.read_text() == json.dumps({'version': 2, 'keys': [], 'data': {}}, indent=4)

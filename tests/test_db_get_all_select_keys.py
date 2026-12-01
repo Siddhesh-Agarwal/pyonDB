@@ -1,8 +1,9 @@
 import json
+
 import pytest
+
 from pysondb.db import PysonDB
 from pysondb.errors import UnknownKeyError
-
 
 TEST_DATA = {
     'version': 2,
@@ -17,8 +18,8 @@ TEST_DATA = {
             'age': 9,
             'name': 'new_user',
             'toy': 'ball',
-        }
-    }
+        },
+    },
 }
 
 
@@ -33,7 +34,7 @@ def test_get_all_select_keys(tmpdir):
         },
         '1234567': {
             'age': 9,
-        }
+        },
     }
     assert db.get_all_select_keys(['name', 'toy']) == {
         '2352346': {
@@ -43,7 +44,7 @@ def test_get_all_select_keys(tmpdir):
         '1234567': {
             'name': 'new_user',
             'toy': 'ball',
-        }
+        },
     }
 
 
@@ -53,6 +54,7 @@ def test_get_all_select_keys_empty_file(tmpdir):
 
     db = PysonDB(f.strpath)
     assert db.get_all_select_keys([]) == {}
+
 
 def test_get_all_select_keys_wrong_key(tmpdir):
     f = tmpdir.join('test.json')

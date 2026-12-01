@@ -7,17 +7,7 @@ from pysondb.db import PysonDB
 from pysondb.errors import SchemaTypeError
 from pysondb.errors import UnknownKeyError
 
-
-TEST_DATA = {
-    'version': 2,
-    'keys': ['age', 'name'],
-    'data': {
-        '2352346': {
-            'age': 4,
-            'name': 'mathew'
-        }
-    }
-}
+TEST_DATA = {'version': 2, 'keys': ['age', 'name'], 'data': {'2352346': {'age': 4, 'name': 'mathew'}}}
 
 
 def test_add_empty_file(tmpdir, mocker):
@@ -33,16 +23,7 @@ def test_add_non_empty_file(tmpdir, mocker):
     final_data = {
         'version': 2,
         'keys': ['age', 'name'],
-        'data': {
-            '2352346': {
-                'age': 4,
-                'name': 'mathew'
-            },
-            '1234567': {
-                'age': 18,
-                'name': 'ad'
-            }
-        }
+        'data': {'2352346': {'age': 4, 'name': 'mathew'}, '1234567': {'age': 18, 'name': 'ad'}},
     }
 
     mocker.patch('pysondb.db.PysonDB._gen_id', return_value='1234567')
@@ -83,16 +64,7 @@ def test_add_keys_mismatched_length(tmpdir):
         db.add({'name': 'test'})
 
 
-@pytest.mark.parametrize(
-    'data',
-    (
-        [0, 2],
-        1,
-        'hello',
-        (1, 2),
-        type('Foo', (), {})
-    )
-)
+@pytest.mark.parametrize('data', ([0, 2], 1, 'hello', (1, 2), type('Foo', (), {})))
 def test_add_type_error(tmpdir, data):
     f = tmpdir.join('test.json')
     db = PysonDB(f.strpath)
