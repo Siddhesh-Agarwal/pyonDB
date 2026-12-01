@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from pysondb.db import PysonDB
-from pysondb.errors import IdDoesNotExistError
-from pysondb.errors import UnknownKeyError
+from pyondb.db import PyonDB
+from pyondb.errors import IdDoesNotExistError
+from pyondb.errors import UnknownKeyError
 
 TEST_DATA = {
     'version': 2,
@@ -16,7 +16,7 @@ TEST_DATA = {
 def test_update_by_id(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     db.update_by_id('1234567', {'age': 69})
     assert json.loads(f.read()) == {
@@ -29,7 +29,7 @@ def test_update_by_id(tmpdir):
 def test_update_by_id_id_does_not_exists(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(IdDoesNotExistError):
         db.update_by_id('23526556', {'age': 69})
@@ -38,7 +38,7 @@ def test_update_by_id_id_does_not_exists(tmpdir):
 def test_update_by_id_unknown_key_error(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(UnknownKeyError):
         db.update_by_id('534535', {'place': 'GB'})

@@ -2,7 +2,7 @@ import json
 
 import orjson
 
-from pysondb.cli import main
+from pyondb.cli import main
 
 TEST_DATA_1 = {
     'version': 2,

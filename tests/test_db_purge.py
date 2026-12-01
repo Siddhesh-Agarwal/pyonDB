@@ -1,6 +1,6 @@
 import json
 
-from pysondb.db import PysonDB
+from pyondb.db import PyonDB
 
 TEST_DATA = {
     'version': 2,
@@ -18,7 +18,7 @@ TEST_DATA = {
 def test_purge(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     db.purge()
     assert json.loads(f.read()) == {'version': 2, 'keys': [], 'data': {}}

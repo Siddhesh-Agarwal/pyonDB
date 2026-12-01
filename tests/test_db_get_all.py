@@ -1,6 +1,6 @@
 import json
 
-from pysondb.db import PysonDB
+from pyondb.db import PyonDB
 
 TEST_DATA = {
     'version': 2,
@@ -13,7 +13,7 @@ def test_get_all(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
 
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     assert db.get_all() == {'2352346': {'age': 4, 'name': 'mathew_first'}, '1234567': {'age': 9, 'name': 'new_user'}}
 
 
@@ -21,5 +21,5 @@ def test_get_all_empty_file(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps({'version': 2, 'keys': [], 'data': {}}))
 
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     assert db.get_all() == {}

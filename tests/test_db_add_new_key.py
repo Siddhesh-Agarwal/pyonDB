@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pysondb.db import PysonDB
+from pyondb.db import PyonDB
 
 TEST_DATA = {
     'version': 2,
@@ -24,7 +24,7 @@ def test_add_new_key(tmpdir):
 
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     db.add_new_key('place', 'GB')
 
     assert json.loads(f.read()) == DATA_SUCCESS
@@ -42,7 +42,7 @@ def test_add_new_key_no_default(tmpdir):
 
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     db.add_new_key('place')
 
     assert json.loads(f.read()) == DATA_SUCCESS
@@ -58,7 +58,7 @@ def test_add_new_key_no_default(tmpdir):
 def test_add_new_key_invalid_data_type(tmpdir, default):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.add_new_key(default)

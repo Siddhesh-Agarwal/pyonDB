@@ -1,6 +1,6 @@
 import json
 
-from pysondb.utils import migrate
+from pyondb.utils import migrate
 
 
 def test_migrate():

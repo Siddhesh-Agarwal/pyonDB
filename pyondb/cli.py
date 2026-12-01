@@ -7,17 +7,17 @@ from typing import Sequence
 
 import orjson
 
-from pysondb.json_utils import serialize
-from pysondb.json_utils import write
-from pysondb.utils import merge_n_db
-from pysondb.utils import migrate
-from pysondb.utils import print_db_as_table
-from pysondb.utils import purge_db
+from pyondb.json_utils import serialize
+from pyondb.json_utils import write
+from pyondb.utils import merge_n_db
+from pyondb.utils import migrate
+from pyondb.utils import print_db_as_table
+from pyondb.utils import purge_db
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--info', action='store_true', help='Get the pysondb version info and the JSON parser info')
+    parser.add_argument('--info', action='store_true', help='Get the pyondb version info and the JSON parser info')
 
     sub = parser.add_subparsers(dest='sub')
     migrate_cmd = sub.add_parser('migrate', help='convert a v1 DB to v2')
@@ -42,7 +42,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     args = parser.parse_args(argv)
     if args.info:
-        print(f'PysonDB - {package_version("pysondb-v2")}')
+        print(f'PyONDB - {package_version("pyondb")}')
         print("using 'orjson' JSON parser")
         return 0
 

@@ -11,8 +11,8 @@ try:
 except ImportError:
     PRETTYTABLE = False
 
-from pysondb.db_types import DBSchemaType
-from pysondb.db_types import SingleDataType
+from pyondb.db_types import DBSchemaType
+from pyondb.db_types import SingleDataType
 
 OldDataType = Dict[str, List[Dict[str, Any]]]
 NewDataType = Dict[str, Union[int, str, List[str], Dict[str, Any]]]

@@ -5,8 +5,8 @@ from typing import Dict
 
 import pytest
 
-from pysondb.db import PysonDB
-from pysondb.errors import UnknownKeyError
+from pyondb.db import PyonDB
+from pyondb.errors import UnknownKeyError
 
 TEST_DATA = {
     'version': 2,
@@ -26,7 +26,7 @@ def test_update_by_query(tmpdir):
 
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     assert db.update_by_query(query=lambda x: x['place'] == 'US', new_data={'place': 'AU'}) == [
         '219520953066905460',
@@ -42,7 +42,7 @@ def test_update_by_query(tmpdir):
 def test_update_by_query_unknown_key_error(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(UnknownKeyError):
         db.update_by_query(query=lambda x: x['place'] == 'IN', new_data={'summer': True})
@@ -51,7 +51,7 @@ def test_update_by_query_unknown_key_error(tmpdir):
 @pytest.mark.parametrize('query', ('a', [1, 2], (1, 3), {'1, 3'}, {'a': 4, 'b': 5}))
 def test_update_by_query_type_error(tmpdir, query):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.update_by_query(query, {'name': 'ad'})
@@ -60,7 +60,7 @@ def test_update_by_query_type_error(tmpdir, query):
 @pytest.mark.parametrize('data', ([1, 2], 1, 'string', (1, 3), {1, 3}))
 def test_new_data_type_error(tmpdir, data):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.update_by_query(lambda _: True, data)

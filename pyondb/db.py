@@ -8,20 +8,20 @@ from typing import Union
 
 import orjson
 
-from pysondb.db_types import DBSchemaType
-from pysondb.db_types import IdGeneratorType
-from pysondb.db_types import NewKeyValidTypes
-from pysondb.db_types import QueryType
-from pysondb.db_types import ReturnWithIdType
-from pysondb.db_types import SingleDataType
-from pysondb.errors import IdDoesNotExistError
-from pysondb.errors import SchemaTypeError
-from pysondb.errors import UnknownKeyError
-from pysondb.json_utils import serialize
-from pysondb.json_utils import write
+from pyondb.db_types import DBSchemaType
+from pyondb.db_types import IdGeneratorType
+from pyondb.db_types import NewKeyValidTypes
+from pyondb.db_types import QueryType
+from pyondb.db_types import ReturnWithIdType
+from pyondb.db_types import SingleDataType
+from pyondb.errors import IdDoesNotExistError
+from pyondb.errors import SchemaTypeError
+from pyondb.errors import UnknownKeyError
+from pyondb.json_utils import serialize
+from pyondb.json_utils import write
 
 
-class PysonDB:
+class PyonDB:
     def __init__(self, filename: str, auto_update: bool = True, indent: int = 0) -> None:
         self.filename = filename
         self.auto_update = auto_update

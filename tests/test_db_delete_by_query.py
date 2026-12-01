@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pysondb.db import PysonDB
+from pyondb.db import PyonDB
 
 TEST_DATA = {
     'version': 2,
@@ -20,7 +20,7 @@ TEST_DATA = {
 def test_delete_by_query(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     assert db.delete_by_query(query=lambda x: x['age'] < 6) == [
         '219520953066905460',
@@ -39,7 +39,7 @@ def test_delete_by_query(tmpdir):
 def test_delete_by_query_type_error(tmpdir, query):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.delete_by_query(query)

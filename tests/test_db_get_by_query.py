@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from pysondb.db import PysonDB
+from pyondb.db import PyonDB
 
 TEST_DATA = {
     'version': 2,
@@ -25,7 +25,7 @@ TEST_DATA = {
 def test_get_by_query(tmpdir, condition, output):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     assert db.get_by_query(condition) == output
 
@@ -37,7 +37,7 @@ def test_get_by_query_no_matches(tmpdir):
 @pytest.mark.parametrize('condition', ([1, 2], {'age': 4, 'name': 3}))
 def test_get_by_query_type_error(tmpdir, condition):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.get_by_query(condition)

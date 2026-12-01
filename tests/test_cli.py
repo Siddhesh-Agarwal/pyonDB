@@ -3,9 +3,9 @@ from importlib.metadata import version
 
 import orjson
 
-from pysondb.cli import main
+from pyondb.cli import main
 
-PACKAGE_VERSION = version('pysondb-v2')
+PACKAGE_VERSION = version('pyondb')
 
 OLD_DATA = {'data': [{'id': 1, 'name': 'a'}]}
 MIGRATED_DATA = {'version': 2, 'keys': ['name'], 'data': {'1': {'name': 'a'}}}
@@ -14,7 +14,7 @@ MIGRATED_DATA = {'version': 2, 'keys': ['name'], 'data': {'1': {'name': 'a'}}}
 def test_cli_info(capsys):
     assert main(('--info',)) == 0
     out, _ = capsys.readouterr()
-    assert out == f"PysonDB - {PACKAGE_VERSION}\nusing 'orjson' JSON parser\n"
+    assert out == f"PyONDB - {PACKAGE_VERSION}\nusing 'orjson' JSON parser\n"
 
 
 def test_cli_migrate_compact(tmpdir):

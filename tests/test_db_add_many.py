@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from pysondb.db import PysonDB
-from pysondb.errors import UnknownKeyError
+from pyondb.db import PyonDB
+from pyondb.errors import UnknownKeyError
 
 TEST_DATA = [{'name': 'ad', 'age': 19}, {'name': 'fredy', 'age': 69}, {'name': 'mathew', 'age': 69}]
 
@@ -24,10 +24,10 @@ def test_add_many_empty_file(tmpdir, mocker):
     }
 
     _ids = _new_gen_id(0)
-    mocker.patch('pysondb.db.PysonDB._gen_id', wraps=lambda: next(_ids))
+    mocker.patch('pyondb.db.PyonDB._gen_id', wraps=lambda: next(_ids))
 
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     db.add_many(TEST_DATA)
     assert json.loads(f.read()) == final_data
 
@@ -45,11 +45,11 @@ def test_add_many_non_empty_file(tmpdir, mocker):
     }
 
     _ids = _new_gen_id(0)
-    mocker.patch('pysondb.db.PysonDB._gen_id', wraps=lambda: next(_ids))
+    mocker.patch('pyondb.db.PyonDB._gen_id', wraps=lambda: next(_ids))
     f = tmpdir.join('test.json')
     f.write(json.dumps(INITIAL_TEST_DATA, indent=4))
 
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     db.add_many(TEST_DATA)
     assert json.loads(f.read()) == final_data
 
@@ -57,7 +57,7 @@ def test_add_many_non_empty_file(tmpdir, mocker):
 @pytest.mark.parametrize('data', ((1,), {'a': '3'}, {1, 2}))
 def test_add_many_type_error_for_list(tmpdir, data):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.add_many(data)
@@ -66,7 +66,7 @@ def test_add_many_type_error_for_list(tmpdir, data):
 @pytest.mark.parametrize('data', ([1, 2], ['a', 'b'], [[1, 2], [3, 4]], [(1, 2), (3)], [{1, 2}]))
 def test_add_many_type_error_for_dict_in_list(tmpdir, data):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(TypeError):
         db.add_many(data)
@@ -74,7 +74,7 @@ def test_add_many_type_error_for_dict_in_list(tmpdir, data):
 
 def test_add_many_unknown_key_error(tmpdir):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(UnknownKeyError):
         db.add_many([{'name': 'ad', 'age': 4}, {'name': 'test', 'age': 2}, {'name': 'new_ad', 'age': 5, 'place': 'GB'}])
@@ -86,7 +86,7 @@ def test_add_many_unknown_key_error(tmpdir):
 def test_add_many_unknown_key_error_non_empty_file(tmpdir, data):
     f = tmpdir.join('test.json')
     f.write(json.dumps(INITIAL_TEST_DATA, indent=4))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(UnknownKeyError):
         db.add_many([data])
@@ -95,7 +95,7 @@ def test_add_many_unknown_key_error_non_empty_file(tmpdir, data):
 @pytest.mark.parametrize('data', ('', [], {}))
 def test_add_many_empty_data(tmpdir, data):
     f = tmpdir.join('test.json')
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     db.add_many(data)
 
 
@@ -104,7 +104,7 @@ def test_add_many_json_response(tmpdir, mocker):
 
     f = tmpdir.join('test.json')
     _ids = _new_gen_id(0)
-    mocker.patch('pysondb.db.PysonDB._gen_id', wraps=lambda: next(_ids))
+    mocker.patch('pyondb.db.PyonDB._gen_id', wraps=lambda: next(_ids))
 
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
     assert db.add_many(TEST_DATA, json_response=True) == response

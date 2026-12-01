@@ -1,6 +1,6 @@
 import json
 
-from pysondb.cli import main
+from pyondb.cli import main
 
 TEST_DATA = {
     'version': 2,

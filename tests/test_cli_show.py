@@ -1,6 +1,6 @@
 import json
 
-from pysondb.cli import main
+from pyondb.cli import main
 
 TEST_DATA = {
     'version': 2,
@@ -35,7 +35,7 @@ def test_cli_show(tmpdir, capsys):
 def test_cli_show_no_prettytable_installed(tmpdir, mocker, capsys):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    mocker.patch('pysondb.utils.PRETTYTABLE', False)
+    mocker.patch('pyondb.utils.PRETTYTABLE', False)
 
     assert main(('show', f.strpath)) == 1
     cap, _ = capsys.readouterr()

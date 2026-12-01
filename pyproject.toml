@@ -3,9 +3,9 @@ requires = ["uv_build>=0.13.4,<0.14"]
 build-backend = "uv_build"
 
 [project]
-name = "pysondb-v2"
-version = "2.3.0"
-description = "A Simple, Lightweight, Efficent JSON based database for Python."
+name = "pyondb"
+version = "3.0.0"
+description = "Python Object Notation DataBase"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -25,12 +25,10 @@ dependencies = ["orjson>=3.10,<4"]
 
 [project.optional-dependencies]
 prettytable = ["prettytable>=3.3.0"]
-# Deprecated misspelling kept for compatibility with the published 2.2.0 extra.
-pretttytable = ["prettytable>=3.3.0"]
 all = ["prettytable>=3.3.0"]
 
 [project.scripts]
-pysondb = "pysondb.cli:main"
+pyondb = "pyondb.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/pysonDB/pysonDB-v2"
@@ -46,7 +44,7 @@ dev = [
 ]
 
 [tool.uv.build-backend]
-module-name = "pysondb"
+module-name = "pyondb"
 module-root = ""
 source-include = ["tests/**"]
 
@@ -64,13 +62,13 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
-known-first-party = ["pysondb"]
+known-first-party = ["pyondb"]
 
 [tool.ruff.format]
 quote-style = "single"
 
 [tool.ty.src]
-include = ["pysondb", "tests"]
+include = ["pyondb", "tests"]
 
 [tool.ty.environment]
 python-version = "3.10"

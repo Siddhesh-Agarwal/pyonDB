@@ -5,8 +5,8 @@ from typing import Dict
 
 import pytest
 
-from pysondb.db import PysonDB
-from pysondb.errors import IdDoesNotExistError
+from pyondb.db import PyonDB
+from pyondb.errors import IdDoesNotExistError
 
 TEST_DATA = {
     'version': 2,
@@ -27,7 +27,7 @@ def test_delete_by_id(tmpdir):
 
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     db.delete_by_id('110180374400879352')
     assert json.loads(f.read()) == final_data
@@ -36,7 +36,7 @@ def test_delete_by_id(tmpdir):
 def test_delete_by_id_id_not_found_error(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
-    db = PysonDB(f.strpath)
+    db = PyonDB(f.strpath)
 
     with pytest.raises(IdDoesNotExistError):
         db.delete_by_id('2345')
