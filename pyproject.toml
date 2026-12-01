@@ -24,6 +24,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+# Typer 0.29 adds a hard pydantic dependency; keep the cli extra lightweight.
 cli = ["typer>=0.28,<0.29"]
 ujson = ["ujson>=5.2.0"]
 orjson = ["orjson>=3.10,<4"]

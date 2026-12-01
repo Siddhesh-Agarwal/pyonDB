@@ -11,7 +11,10 @@ from pyondb.utils import migrate
 from pyondb.utils import print_db_as_table
 from pyondb.utils import purge_db
 
-app = typer.Typer(add_completion=False)
+app = typer.Typer(
+    add_completion=False,
+    context_settings={'help_option_names': ['-h', '--help']},
+)
 
 
 @app.callback(invoke_without_command=True)
@@ -33,7 +36,7 @@ def _configure(
         raise typer.Exit()
 
 
-@app.command('migrate')
+@app.command('migrate', help='convert a v1 DB to v2')
 def _migrate(
     ctx: typer.Context,
     old: Path = typer.Argument(..., exists=True, readable=True, help='the path to the db with the old schema'),
@@ -46,7 +49,7 @@ def _migrate(
     new.write_bytes(driver.dumps(new_data, indent))
 
 
-@app.command('show')
+@app.command('show', help='Pretty print a DB')
 def _show(
     ctx: typer.Context,
     db: Path = typer.Argument(..., exists=True, readable=True, help='the path to the db to print as a table'),
@@ -58,15 +61,15 @@ def _show(
     raise typer.Exit(code=code)
 
 
-@app.command('merge')
+@app.command('merge', help='merge two or more DB with the same keys')
 def _merge(
     ctx: typer.Context,
-    filenames: list[Path] = typer.Argument(..., exists=True, readable=True),
+    filenames: list[Path] | None = typer.Argument(None, exists=True, readable=True),
     output: Path = typer.Option(..., '--output', '-o', help='The name of the output JSON file.'),
 ) -> None:
     driver: BaseDriver = ctx.obj['driver']
     dbs_data = []
-    for filename in filenames:
+    for filename in filenames or []:
         with open(filename, mode='rb') as f:
             dbs_data.append(driver.loads(f.read()))
     new_db, op_string, err_code = merge_n_db(*dbs_data)
@@ -77,7 +80,7 @@ def _merge(
     typer.echo("DB's merged successfully")
 
 
-@app.command('tocsv')
+@app.command('tocsv', help='convert the DB to a csv file')
 def _tocsv(
     ctx: typer.Context,
     db_file: Path = typer.Argument(..., exists=True, readable=True, help='The DB file to convert to CSV'),
@@ -96,7 +99,7 @@ def _tocsv(
                         csv_write.writerow([k, *[v[i] for i in keys[1:]]])
 
 
-@app.command('purge')
+@app.command('purge', help='purge / empty the whole DB')
 def _purge(
     ctx: typer.Context,
     db_file: Path = typer.Argument(..., help='The DB file to purge'),

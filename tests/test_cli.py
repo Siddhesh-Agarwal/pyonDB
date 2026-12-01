@@ -13,6 +13,36 @@ OLD_DATA = {'data': [{'id': 1, 'name': 'a'}]}
 MIGRATED_DATA = {'version': 2, 'keys': ['name'], 'data': {'1': {'name': 'a'}}}
 
 
+def test_cli_short_help():
+    result = runner.invoke(app, ['-h'])
+    assert result.exit_code == 0
+    assert 'Usage:' in result.stdout
+
+
+def test_cli_subcommand_short_help():
+    result = runner.invoke(app, ['show', '-h'])
+    assert result.exit_code == 0
+    assert 'Usage:' in result.stdout
+
+
+def test_cli_help_lists_command_descriptions():
+    result = runner.invoke(app, ['--help'])
+    assert result.exit_code == 0
+    for description in (
+        'convert a v1 DB to v2',
+        'Pretty print a DB',
+        'merge two or more DB with the same keys',
+        'convert the DB to a csv file',
+        'purge / empty the whole DB',
+    ):
+        assert description in result.stdout
+
+
+def test_cli_missing_input_path():
+    result = runner.invoke(app, ['show', 'does-not-exist.json'])
+    assert result.exit_code == 2
+
+
 def test_cli_info():
     result = runner.invoke(app, ['--info'])
     assert result.exit_code == 0

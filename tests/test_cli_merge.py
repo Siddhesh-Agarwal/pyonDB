@@ -38,6 +38,15 @@ FINAL_DATA = {
 }
 
 
+def test_cli_merge_no_files(tmpdir):
+    f3 = tmpdir.join('new_test.json')
+
+    result = runner.invoke(app, ['merge', '-o', f3.strpath])
+    assert result.exit_code == 0
+    assert result.stdout == "DB's merged successfully\n"
+    assert f3.read() == json.dumps({'version': 2, 'keys': [], 'data': {}}, separators=(',', ':'))
+
+
 def test_cli_merge(tmpdir):
     f1 = tmpdir.join('test1.json')
     f2 = tmpdir.join('test2.json')
