@@ -2,45 +2,47 @@ import json
 from importlib.metadata import version
 
 import pytest
+from typer.testing import CliRunner
 
-from pyondb.cli import main
+from pyondb.cli import app
 
+runner = CliRunner()
 PACKAGE_VERSION = version('pyondb')
 
 OLD_DATA = {'data': [{'id': 1, 'name': 'a'}]}
 MIGRATED_DATA = {'version': 2, 'keys': ['name'], 'data': {'1': {'name': 'a'}}}
 
 
-def test_cli_info(capsys):
-    assert main(('--info',)) == 0
-    out, _ = capsys.readouterr()
-    assert out == f"PyONDB - {PACKAGE_VERSION}\nusing 'json' JSON parser\n"
+def test_cli_info():
+    result = runner.invoke(app, ['--info'])
+    assert result.exit_code == 0
+    assert result.stdout == f"PyONDB - {PACKAGE_VERSION}\nusing 'json' JSON parser\n"
 
 
 @pytest.mark.parametrize('engine', ['ujson', 'orjson'])
-def test_cli_info_optional_engine(engine, capsys):
+def test_cli_info_optional_engine(engine):
     pytest.importorskip(engine)
 
-    assert main(('--engine', engine, '--info')) == 0
-    out, _ = capsys.readouterr()
-    assert out.endswith(f"using '{engine}' JSON parser\n")
+    result = runner.invoke(app, ['--engine', engine, '--info'])
+    assert result.exit_code == 0
+    assert result.stdout.endswith(f"using '{engine}' JSON parser\n")
 
 
-def test_cli_unknown_engine(capsys):
-    assert main(('--engine', 'sqlite', '--info')) == 2
-    _, err = capsys.readouterr()
-    assert 'unknown engine' in err
+def test_cli_unknown_engine():
+    result = runner.invoke(app, ['--engine', 'sqlite', '--info'])
+    assert result.exit_code == 2
+    assert 'unknown engine' in result.stderr
 
 
-def test_cli_missing_optional_engine(monkeypatch, capsys):
+def test_cli_missing_optional_engine(monkeypatch):
     def raise_import(engine):
         raise ImportError("install 'pyondb[ujson]'")
 
     monkeypatch.setattr('pyondb.cli.get_driver', raise_import)
 
-    assert main(('--engine', 'ujson', '--info')) == 2
-    _, err = capsys.readouterr()
-    assert "install 'pyondb[ujson]'" in err
+    result = runner.invoke(app, ['--engine', 'ujson', '--info'])
+    assert result.exit_code == 2
+    assert "install 'pyondb[ujson]'" in result.stderr
 
 
 def test_cli_migrate_compact(tmpdir):
@@ -48,7 +50,8 @@ def test_cli_migrate_compact(tmpdir):
     new = tmpdir.join('new.json')
     old.write(json.dumps(OLD_DATA))
 
-    assert main(('migrate', old.strpath, new.strpath)) == 0
+    result = runner.invoke(app, ['migrate', old.strpath, new.strpath])
+    assert result.exit_code == 0
     assert new.read() == json.dumps(MIGRATED_DATA, separators=(',', ':'), ensure_ascii=False)
 
 
@@ -57,7 +60,8 @@ def test_cli_migrate_indent(tmpdir):
     new = tmpdir.join('new.json')
     old.write(json.dumps(OLD_DATA))
 
-    assert main(('migrate', old.strpath, new.strpath, '--indent', '2')) == 0
+    result = runner.invoke(app, ['migrate', old.strpath, new.strpath, '--indent', '2'])
+    assert result.exit_code == 0
     assert new.read() == json.dumps(MIGRATED_DATA, indent=2, ensure_ascii=False)
 
 
@@ -66,5 +70,6 @@ def test_cli_migrate_indent_four(tmpdir):
     new = tmpdir.join('new.json')
     old.write(json.dumps(OLD_DATA))
 
-    assert main(('migrate', old.strpath, new.strpath, '--indent', '4')) == 0
+    result = runner.invoke(app, ['migrate', old.strpath, new.strpath, '--indent', '4'])
+    assert result.exit_code == 0
     assert new.read() == json.dumps(MIGRATED_DATA, indent=4, ensure_ascii=False)

@@ -1,6 +1,10 @@
 import json
 
-from pyondb.cli import main
+from typer.testing import CliRunner
+
+from pyondb.cli import app
+
+runner = CliRunner()
 
 TEST_DATA = {
     'version': 2,
@@ -18,5 +22,6 @@ def test_cli_purge(tmpdir):
     f.write(json.dumps(TEST_DATA))
 
     assert json.loads(f.read()) == TEST_DATA
-    assert main(('purge', f.strpath)) == 0
+    result = runner.invoke(app, ['purge', f.strpath])
+    assert result.exit_code == 0
     assert f.read() == json.dumps({'version': 2, 'keys': [], 'data': {}}, separators=(',', ':'))

@@ -1,6 +1,10 @@
 import json
 
-from pyondb.cli import main
+from typer.testing import CliRunner
+
+from pyondb.cli import app
+
+runner = CliRunner()
 
 TEST_DATA = {
     'version': 2,
@@ -23,28 +27,29 @@ SUCCESS_TEST_OUTPUT = """+--------------------+-----+------+-------+
 """
 
 
-def test_cli_show(tmpdir, capsys):
+def test_cli_show(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
 
-    assert main(('show', f.strpath)) == 0
-    cap, _ = capsys.readouterr()
-    assert str(cap) == str(SUCCESS_TEST_OUTPUT)
+    result = runner.invoke(app, ['show', f.strpath])
+    assert result.exit_code == 0
+    assert result.stdout == SUCCESS_TEST_OUTPUT
 
 
-def test_cli_show_no_prettytable_installed(tmpdir, mocker, capsys):
+def test_cli_show_no_prettytable_installed(tmpdir, mocker):
     f = tmpdir.join('test.json')
     f.write(json.dumps(TEST_DATA))
     mocker.patch('pyondb.utils.PRETTYTABLE', False)
 
-    assert main(('show', f.strpath)) == 1
-    cap, _ = capsys.readouterr()
-    assert cap == 'install prettytable (pip3 install prettytable) to run the following command\n'
+    result = runner.invoke(app, ['show', f.strpath])
+    assert result.exit_code == 1
+    assert result.stdout == 'install prettytable (pip3 install prettytable) to run the following command\n'
 
 
-def test_cli_show_v1_db(tmpdir, mocker, capsys):
+def test_cli_show_v1_db(tmpdir):
     f = tmpdir.join('test.json')
     f.write(json.dumps({'data': [{'name': 'ad', 'age': 1, 'id': 353634357}]}))
-    assert main(('show', f.strpath)) == 1
-    cap, _ = capsys.readouterr()
-    assert cap == 'the DB must be a v2 DB, you can use the migrate command to the convert your DB\n'
+
+    result = runner.invoke(app, ['show', f.strpath])
+    assert result.exit_code == 1
+    assert result.stdout == 'the DB must be a v2 DB, you can use the migrate command to the convert your DB\n'

@@ -1,6 +1,10 @@
 import json
 
-from pyondb.cli import main
+from typer.testing import CliRunner
+
+from pyondb.cli import app
+
+runner = CliRunner()
 
 TEST_DATA = {
     'version': 2,
@@ -25,7 +29,8 @@ def test_tocsv(tmpdir):
     f2 = tmpdir.join('test.csv')
     f1.write(json.dumps(TEST_DATA))
 
-    assert main(('tocsv', f1.strpath, '-o', f2.strpath)) == 0
+    result = runner.invoke(app, ['tocsv', f1.strpath, '-o', f2.strpath])
+    assert result.exit_code == 0
     assert f2.read().replace('\n', '') == TEST_OUTPUT.replace('\n', '')
 
 
@@ -34,5 +39,6 @@ def test_tocsv_invalid_keys(tmpdir):
     f2 = tmpdir.join('test.csv')
     f1.write(json.dumps({'version': 2, 'keys': 'not-a-list', 'data': {'1': {'a': 1}}}))
 
-    assert main(('tocsv', f1.strpath, '-o', f2.strpath)) == 0
+    result = runner.invoke(app, ['tocsv', f1.strpath, '-o', f2.strpath])
+    assert result.exit_code == 0
     assert f2.read() == ''

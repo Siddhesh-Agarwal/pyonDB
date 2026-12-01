@@ -1,6 +1,10 @@
 import json
 
-from pyondb.cli import main
+from typer.testing import CliRunner
+
+from pyondb.cli import app
+
+runner = CliRunner()
 
 TEST_DATA_1 = {
     'version': 2,
@@ -34,7 +38,7 @@ FINAL_DATA = {
 }
 
 
-def test_cli_merge(tmpdir, capsys):
+def test_cli_merge(tmpdir):
     f1 = tmpdir.join('test1.json')
     f2 = tmpdir.join('test2.json')
     f3 = tmpdir.join('new_test.json')
@@ -42,20 +46,20 @@ def test_cli_merge(tmpdir, capsys):
     f1.write(json.dumps(TEST_DATA_1))
     f2.write(json.dumps(TEST_DATA_2))
 
-    assert main(('merge', f1.strpath, f2.strpath, '-o', f3.strpath)) == 0
-    cap, _ = capsys.readouterr()
-    assert cap == "DB's merged successfully\n"
+    result = runner.invoke(app, ['merge', f1.strpath, f2.strpath, '-o', f3.strpath])
+    assert result.exit_code == 0
+    assert result.stdout == "DB's merged successfully\n"
     assert f3.read() == json.dumps(FINAL_DATA, separators=(',', ':'), ensure_ascii=False)
 
 
-def test_cli_merge_key_mismatch(tmpdir, capsys):
+def test_cli_merge_key_mismatch(tmpdir):
     f1 = tmpdir.join('test1.json')
     f2 = tmpdir.join('test2.json')
 
     f1.write(json.dumps(TEST_DATA_1))
     f2.write(json.dumps(TEST_DATA_ERR_KEYS))
 
-    assert main(('merge', f1.strpath, f2.strpath, '-o', 'test')) == 1
-    cap, err = capsys.readouterr()
-    assert err == "All the DB's must have the same keys\n"
-    assert cap == ''
+    result = runner.invoke(app, ['merge', f1.strpath, f2.strpath, '-o', 'test'])
+    assert result.exit_code == 1
+    assert result.stderr == "All the DB's must have the same keys\n"
+    assert result.stdout == ''
