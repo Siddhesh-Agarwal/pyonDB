@@ -1,7 +1,5 @@
 import json
 
-import orjson
-
 from pyondb.cli import main
 
 TEST_DATA_1 = {
@@ -47,7 +45,7 @@ def test_cli_merge(tmpdir, capsys):
     assert main(('merge', f1.strpath, f2.strpath, '-o', f3.strpath)) == 0
     cap, _ = capsys.readouterr()
     assert cap == "DB's merged successfully\n"
-    assert f3.read() == orjson.dumps(FINAL_DATA).decode('utf-8')
+    assert f3.read() == json.dumps(FINAL_DATA, separators=(',', ':'), ensure_ascii=False)
 
 
 def test_cli_merge_key_mismatch(tmpdir, capsys):

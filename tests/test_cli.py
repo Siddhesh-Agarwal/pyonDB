@@ -1,6 +1,8 @@
 import json
 from importlib.metadata import version
 
+import pytest
+
 from pyondb.cli import main
 
 PACKAGE_VERSION = version('pyondb')
@@ -13,6 +15,32 @@ def test_cli_info(capsys):
     assert main(('--info',)) == 0
     out, _ = capsys.readouterr()
     assert out == f"PyONDB - {PACKAGE_VERSION}\nusing 'json' JSON parser\n"
+
+
+@pytest.mark.parametrize('engine', ['ujson', 'orjson'])
+def test_cli_info_optional_engine(engine, capsys):
+    pytest.importorskip(engine)
+
+    assert main(('--engine', engine, '--info')) == 0
+    out, _ = capsys.readouterr()
+    assert out.endswith(f"using '{engine}' JSON parser\n")
+
+
+def test_cli_unknown_engine(capsys):
+    assert main(('--engine', 'sqlite', '--info')) == 2
+    _, err = capsys.readouterr()
+    assert 'unknown engine' in err
+
+
+def test_cli_missing_optional_engine(monkeypatch, capsys):
+    def raise_import(engine):
+        raise ImportError("install 'pyondb[ujson]'")
+
+    monkeypatch.setattr('pyondb.cli.get_driver', raise_import)
+
+    assert main(('--engine', 'ujson', '--info')) == 2
+    _, err = capsys.readouterr()
+    assert "install 'pyondb[ujson]'" in err
 
 
 def test_cli_migrate_compact(tmpdir):

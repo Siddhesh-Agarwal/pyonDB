@@ -15,6 +15,7 @@ from pyondb.utils import purge_db
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument('--engine', default='json', help='JSON engine: json, ujson, or orjson')
     parser.add_argument('--info', action='store_true', help='Get the pyondb version info and the JSON parser info')
 
     sub = parser.add_subparsers(dest='sub')
@@ -39,7 +40,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     purge.add_argument('db_file', help='The DB file to purge')
 
     args = parser.parse_args(argv)
-    driver = get_driver('json')
+    try:
+        driver = get_driver(args.engine)
+    except (ImportError, ValueError) as exc:
+        print(exc, file=sys.stderr)
+        return 2
 
     if args.info:
         print(f'PyONDB - {package_version("pyondb")}')
