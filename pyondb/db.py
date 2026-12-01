@@ -6,27 +6,25 @@ from typing import List
 from typing import Optional
 from typing import Union
 
-import orjson
-
 from pyondb.db_types import DBSchemaType
 from pyondb.db_types import IdGeneratorType
 from pyondb.db_types import NewKeyValidTypes
 from pyondb.db_types import QueryType
 from pyondb.db_types import ReturnWithIdType
 from pyondb.db_types import SingleDataType
+from pyondb.drivers import BaseDriver
+from pyondb.drivers import get_driver
 from pyondb.errors import IdDoesNotExistError
 from pyondb.errors import SchemaTypeError
 from pyondb.errors import UnknownKeyError
-from pyondb.json_utils import serialize
-from pyondb.json_utils import write
 
 
 class PyonDB:
-    def __init__(self, filename: str, auto_update: bool = True, indent: int = 0) -> None:
+    def __init__(self, filename: str, auto_update: bool = True, engine: str = 'json') -> None:
         self.filename = filename
         self.auto_update = auto_update
         self._au_memory: DBSchemaType = {'version': 2, 'keys': [], 'data': {}}
-        self.indent = indent
+        self.driver: BaseDriver = get_driver(engine)
         self._id_generator = self._gen_id
         self.lock = Lock()
 
@@ -35,13 +33,13 @@ class PyonDB:
     def _load_file(self) -> DBSchemaType:
         if self.auto_update:
             with open(self.filename, mode='rb') as f:
-                return orjson.loads(f.read())
+                return self.driver.loads(f.read())
         else:
             return deepcopy(self._au_memory)
 
     def _dump_file(self, data: DBSchemaType) -> None:
         if self.auto_update:
-            write(self.filename, serialize(data, self.indent))
+            Path(self.filename).write_bytes(self.driver.dumps(data))
         else:
             self._au_memory = deepcopy(data)
         return None

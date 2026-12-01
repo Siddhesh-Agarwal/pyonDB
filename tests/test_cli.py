@@ -1,8 +1,6 @@
 import json
 from importlib.metadata import version
 
-import orjson
-
 from pyondb.cli import main
 
 PACKAGE_VERSION = version('pyondb')
@@ -14,7 +12,7 @@ MIGRATED_DATA = {'version': 2, 'keys': ['name'], 'data': {'1': {'name': 'a'}}}
 def test_cli_info(capsys):
     assert main(('--info',)) == 0
     out, _ = capsys.readouterr()
-    assert out == f"PyONDB - {PACKAGE_VERSION}\nusing 'orjson' JSON parser\n"
+    assert out == f"PyONDB - {PACKAGE_VERSION}\nusing 'json' JSON parser\n"
 
 
 def test_cli_migrate_compact(tmpdir):
@@ -23,7 +21,7 @@ def test_cli_migrate_compact(tmpdir):
     old.write(json.dumps(OLD_DATA))
 
     assert main(('migrate', old.strpath, new.strpath)) == 0
-    assert new.read() == orjson.dumps(MIGRATED_DATA).decode('utf-8')
+    assert new.read() == json.dumps(MIGRATED_DATA, separators=(',', ':'), ensure_ascii=False)
 
 
 def test_cli_migrate_indent(tmpdir):
@@ -32,4 +30,4 @@ def test_cli_migrate_indent(tmpdir):
     old.write(json.dumps(OLD_DATA))
 
     assert main(('migrate', old.strpath, new.strpath, '--indent', '2')) == 0
-    assert new.read() == orjson.dumps(MIGRATED_DATA, option=orjson.OPT_INDENT_2).decode('utf-8')
+    assert new.read() == json.dumps(MIGRATED_DATA, indent=2, ensure_ascii=False)

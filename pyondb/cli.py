@@ -2,13 +2,11 @@ import argparse
 import csv
 import sys
 from importlib.metadata import version as package_version
+from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
-import orjson
-
-from pyondb.json_utils import serialize
-from pyondb.json_utils import write
+from pyondb.drivers import get_driver
 from pyondb.utils import merge_n_db
 from pyondb.utils import migrate
 from pyondb.utils import print_db_as_table
@@ -41,20 +39,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     purge.add_argument('db_file', help='The DB file to purge')
 
     args = parser.parse_args(argv)
+    driver = get_driver('json')
+
     if args.info:
         print(f'PyONDB - {package_version("pyondb")}')
-        print("using 'orjson' JSON parser")
+        print(f"using '{driver.name}' JSON parser")
         return 0
 
     if args.sub == 'migrate':
         with open(args.old, mode='rb') as f:
-            new_data = migrate(orjson.loads(f.read()))
-        write(args.new, serialize(new_data, args.indent))
+            new_data = migrate(driver.loads(f.read()))
+        Path(args.new).write_bytes(driver.dumps(new_data, args.indent))
         return 0
 
     if args.sub == 'show':
         with open(args.db, mode='rb') as f:
-            content, code = print_db_as_table(orjson.loads(f.read()))
+            content, code = print_db_as_table(driver.loads(f.read()))
             print(content)
             return code
 
@@ -62,14 +62,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         dbs_data = []
         for _file in args.filenames:
             with open(_file, mode='rb') as f:
-                dbs_data.append(orjson.loads(f.read()))
+                dbs_data.append(driver.loads(f.read()))
         new_db, op_string, err_code = merge_n_db(*dbs_data)
         if op_string and err_code:
             print(op_string, file=sys.stderr)
             return err_code
 
         else:
-            write(args.output, serialize(new_db))
+            Path(args.output).write_bytes(driver.dumps(new_db))
             print("DB's merged successfully")
             return err_code
 
@@ -77,7 +77,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         with open(args.db_file, mode='rb') as f:
             with open(args.output, 'w', encoding='utf-8') as o:
                 csv_write = csv.writer(o)
-                db_data = orjson.loads(f.read())
+                db_data = driver.loads(f.read())
                 if isinstance(db_data['keys'], list):
                     keys = ['id'] + sorted(db_data['keys'])
                     csv_write.writerow(keys)
@@ -88,7 +88,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     if args.sub == 'purge':
         new_p_data = purge_db({})
-        write(args.db_file, serialize(new_p_data))
+        Path(args.db_file).write_bytes(driver.dumps(new_p_data))
         return 0
     return 0
 

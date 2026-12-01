@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import orjson
 import pytest
 
 from pyondb.db import PyonDB
@@ -28,23 +27,7 @@ def test_dump(tmpdir):
 
     db = PyonDB(f.strpath)
     db._dump_file(SAMPLE_DATA)
-    assert f.read() == orjson.dumps(SAMPLE_DATA).decode('utf-8')
-
-
-def test_dump_with_indent(tmpdir):
-    f = tmpdir.join('test.json')
-
-    db = PyonDB(f.strpath, indent=2)
-    db._dump_file(SAMPLE_DATA)
-    assert f.read() == orjson.dumps(SAMPLE_DATA, option=orjson.OPT_INDENT_2).decode('utf-8')
-
-
-def test_dump_with_legacy_indent_value(tmpdir):
-    f = tmpdir.join('test.json')
-
-    db = PyonDB(f.strpath, indent=4)
-    db._dump_file(SAMPLE_DATA)
-    assert f.read() == orjson.dumps(SAMPLE_DATA, option=orjson.OPT_INDENT_2).decode('utf-8')
+    assert f.read() == json.dumps(SAMPLE_DATA, separators=(',', ':'), ensure_ascii=False)
 
 
 def test_dump_writes_raw_utf8(tmpdir):
@@ -104,4 +87,7 @@ def test_gen_file_file_does_not_exist(tmp_path):
     PyonDB(filename)
 
     assert Path(filename).is_file()
-    assert filename.read_text() == orjson.dumps({'version': 2, 'keys': [], 'data': {}}).decode('utf-8')
+    assert filename.read_text() == json.dumps(
+        {'version': 2, 'keys': [], 'data': {}},
+        separators=(',', ':'),
+    )
