@@ -1,4 +1,6 @@
-class UnknownKeyError(Exception):
+class PyonDBError(Exception):
+    """Base class for all PyONDB errors."""
+
     def __init__(self, message: str) -> None:
         self.message = message
 
@@ -6,17 +8,13 @@ class UnknownKeyError(Exception):
         return str(self.message)
 
 
-class SchemaTypeError(Exception):
-    def __init__(self, message: str) -> None:
-        self.message = message
-
-    def __str__(self) -> str:
-        return str(self.message)
+class UnknownKeyError(PyonDBError):
+    pass
 
 
-class IdDoesNotExistError(Exception):
-    def __init__(self, message: str) -> None:
-        self.message = message
+class SchemaTypeError(PyonDBError):
+    pass
 
-    def __str__(self) -> str:
-        return str(self.message)
+
+class IdDoesNotExistError(PyonDBError):
+    pass
