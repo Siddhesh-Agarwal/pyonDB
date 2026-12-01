@@ -1,0 +1,76 @@
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "pysondb-v2"
+version = "2.2.0"
+description = "A Simple, Lightweight, Efficent JSON based database for Python."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Adwaith Rajesh", email = "adwaithrajesh3180@gmail.com" }]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+ujson = ["ujson>=5.2.0"]
+prettytable = ["prettytable>=3.3.0"]
+all = ["ujson>=5.2.0", "prettytable>=3.3.0"]
+
+[project.scripts]
+pysondb = "pysondb.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/pysonDB/pysonDB-v2"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4",
+    "prettytable>=3.3.0",
+    "pytest>=8",
+    "pytest-mock>=3",
+    "ruff>=0.15",
+    "ty>=0.0.107",
+    "ujson>=5.2.0",
+]
+
+[tool.uv.build-backend]
+module-name = "pysondb"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+known-first-party = ["pysondb"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ty.src]
+include = ["pysondb", "tests"]
+
+[tool.ty.environment]
+python-version = "3.10"
+
+[tool.ty.project-manager]
+project = "uv"

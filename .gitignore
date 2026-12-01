@@ -130,6 +130,9 @@ venv.bak/
 .dmypy.json
 dmypy.json
 
+# ruff
+.ruff_cache/
+
 # Pyre type checker
 .pyre/
 
@@ -142,4 +145,3 @@ cython_debug/
 # pyson DB
 test.py
 test.json
-*.lock
