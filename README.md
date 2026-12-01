@@ -1,5 +1,13 @@
 ## PysonDB-V2
 
+## JSON output
+
+PysonDB uses [orjson](https://github.com/ijl/orjson). DB files are written as
+compact JSON by default. Pass `indent=2` to `PysonDB` or `--indent 2` to
+`pysondb migrate` for 2-space pretty output. orjson is stricter than the
+standard library: it rejects `NaN`/`Infinity` and non-string dict keys, and
+writes raw UTF-8. The examples below are pretty-printed for readability.
+
 ## The new DB schema
 
 ```json
