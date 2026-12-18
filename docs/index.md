@@ -20,7 +20,6 @@ Optional extras:
 pip install 'pyondb[cli]'           # typer-based CLI
 pip install 'pyondb[ujson]'         # ujson engine
 pip install 'pyondb[orjson]'        # orjson engine
-pip install 'pyondb[prettytable]'   # table output for the CLI
 pip install 'pyondb[all]'           # everything above
 ```
 

@@ -20,7 +20,7 @@ def test_cli_short_help():
 
 
 def test_cli_subcommand_short_help():
-    result = runner.invoke(app, ['show', '-h'])
+    result = runner.invoke(app, ['migrate', '-h'])
     assert result.exit_code == 0
     assert 'Usage:' in result.stdout
 
@@ -30,7 +30,6 @@ def test_cli_help_lists_command_descriptions():
     assert result.exit_code == 0
     for description in (
         'convert a v1 DB to v2',
-        'Pretty print a DB',
         'merge two or more DB with the same keys',
         'convert the DB to a csv file',
         'purge / empty the whole DB',
@@ -38,8 +37,13 @@ def test_cli_help_lists_command_descriptions():
         assert description in result.stdout
 
 
+def test_cli_show_command_removed():
+    result = runner.invoke(app, ['show', '-h'])
+    assert result.exit_code == 2
+
+
 def test_cli_missing_input_path():
-    result = runner.invoke(app, ['show', 'does-not-exist.json'])
+    result = runner.invoke(app, ['migrate', 'does-not-exist.json', 'out.json'])
     assert result.exit_code == 2
 
 

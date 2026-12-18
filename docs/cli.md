@@ -25,7 +25,7 @@ pyondb [OPTIONS] COMMAND [ARGS]...
 Put global options before the subcommand:
 
 ```bash
-pyondb --engine orjson show test.json
+pyondb --engine orjson tocsv test.json -o test.csv
 ```
 
 ## Commands
@@ -49,22 +49,6 @@ pyondb migrate old.json new.json --indent 2
 ```
 
 `orjson` only supports 2-space pretty output.
-
-### `pyondb show`
-
-Print a v2 database as a table.
-
-```bash
-pyondb show DB
-```
-
-Requires the `prettytable` extra:
-
-```bash
-pip install 'pyondb[prettytable]'
-```
-
-If `prettytable` is missing, the command prints `install prettytable (pip3 install prettytable) to run the following command` and exits with status 1. A v1 database also exits 1 and suggests using `migrate`.
 
 ### `pyondb merge`
 
@@ -114,6 +98,21 @@ pyondb purge DB
 pyondb purge test.json
 ```
 
+## Viewing data
+
+To view a database as a table, convert its records to CSV with [`jq`](https://jqlang.github.io/jq/) and open the result in [viewsv](https://github.com/Siddhesh-Agarwal/viewsv):
+
+```bash
+jq -r '.data | [.[]] | [first|keys_unsorted] + map([.[]]) | .[] | @csv' file > file.csv
+viewsv file.csv
+```
+
+The `.data | [.[]] |` prefix selects the record objects from a PyONDB file. For a JSON array of records, use the same pipeline without that prefix:
+
+```bash
+jq -r '[first|keys_unsorted] + map([.[]]) | .[] | @csv' file
+```
+
 ## Version info
 
 ```bash
@@ -136,5 +135,5 @@ pyondb --engine orjson --info
 | Code | Meaning |
 | --- | --- |
 | `0` | Success. |
-| `1` | Command failure, such as `show` without `prettytable`, showing a v1 database, or merging databases with different keys. |
+| `1` | Command failure, such as merging databases with different keys. |
 | `2` | Usage or setup failure, such as an unknown or missing engine, a missing input path, or the CLI extra not being installed. |

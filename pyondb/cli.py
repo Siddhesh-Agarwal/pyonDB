@@ -8,7 +8,6 @@ from pyondb.drivers import BaseDriver
 from pyondb.drivers import get_driver
 from pyondb.utils import merge_n_db
 from pyondb.utils import migrate
-from pyondb.utils import print_db_as_table
 from pyondb.utils import purge_db
 
 app = typer.Typer(
@@ -47,18 +46,6 @@ def _migrate(
     with open(old, mode='rb') as f:
         new_data = migrate(driver.loads(f.read()))
     new.write_bytes(driver.dumps(new_data, indent))
-
-
-@app.command('show', help='Pretty print a DB')
-def _show(
-    ctx: typer.Context,
-    db: Path = typer.Argument(..., exists=True, readable=True, help='the path to the db to print as a table'),
-) -> None:
-    driver: BaseDriver = ctx.obj['driver']
-    with open(db, mode='rb') as f:
-        content, code = print_db_as_table(driver.loads(f.read()))
-    typer.echo(content)
-    raise typer.Exit(code=code)
 
 
 @app.command('merge', help='merge two or more DB with the same keys')

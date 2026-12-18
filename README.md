@@ -9,7 +9,7 @@ pip install pyondb
 pip install 'pyondb[cli]'      # optional CLI (typer)
 pip install 'pyondb[ujson]'    # optional ujson engine
 pip install 'pyondb[orjson]'   # optional orjson engine
-pip install 'pyondb[all]'      # all optional engines, CLI, and prettytable
+pip install 'pyondb[all]'      # all optional engines and CLI
 ```
 
 ## Engines
@@ -53,11 +53,17 @@ pip install 'pyondb[cli]'
 
 ```bash
 pyondb --info
-pyondb --engine orjson show test.json
+pyondb --engine orjson tocsv test.json -o test.csv
 pyondb migrate old.json new.json --indent 2
 ```
 
 Without the extra, the `pyondb` command prints an install hint and exits 2.
+
+To view a database as a table, convert its records to CSV with `jq` and open them with [viewsv](https://github.com/Siddhesh-Agarwal/viewsv):
+
+```bash
+jq -r '.data | [.[]] | [first|keys_unsorted] + map([.[]]) | .[] | @csv' file | viewsv
+```
 
 ## The new DB schema
 

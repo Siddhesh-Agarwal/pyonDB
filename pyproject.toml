@@ -28,8 +28,7 @@ dependencies = []
 cli = ["typer>=0.28,<0.29"]
 ujson = ["ujson>=5.2.0"]
 orjson = ["orjson>=3.10,<4"]
-prettytable = ["prettytable>=3.3.0"]
-all = ["typer>=0.28,<0.29", "prettytable>=3.3.0", "ujson>=5.2.0", "orjson>=3.10,<4"]
+all = ["typer>=0.28,<0.29", "ujson>=5.2.0", "orjson>=3.10,<4"]
 
 [project.scripts]
 pyondb = "pyondb.cli_entry:main"
@@ -40,7 +39,6 @@ Homepage = "https://github.com/Siddhesh-Agarwal/pyondb"
 [dependency-groups]
 dev = [
     "pre-commit>=4",
-    "prettytable>=3.3.0",
     "pytest>=8",
     "pytest-mock>=3",
     "ruff>=0.15",
