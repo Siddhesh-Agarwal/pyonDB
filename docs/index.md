@@ -1,5 +1,7 @@
 ---
 title: Overview
+layout: default
+nav_order: 1
 ---
 
 # PyONDB
@@ -53,9 +55,9 @@ The database is stored as a UTF-8 JSON file:
 
 ## Documentation
 
-- [Usage](usage.md) — open a database, manage records, and handle errors.
-- [CLI](cli.md) — migrate, inspect, merge, export, and purge from the terminal.
-- [Engines](engines.md) — choose `json`, `ujson`, or `orjson`.
+- [Usage](usage.html) — open a database, manage records, and handle errors.
+- [CLI](cli.html) — migrate, merge, export, and purge from the terminal.
+- [Engines](engines.html) — choose `json`, `ujson`, or `orjson`.
 
 ## Development
 

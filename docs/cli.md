@@ -1,6 +1,10 @@
 ---
 title: CLI
+layout: default
+nav_order: 3
 ---
+
+# CLI
 
 The `pyondb` command is an optional extra:
 

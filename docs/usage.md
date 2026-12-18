@@ -1,6 +1,10 @@
 ---
 title: Usage
+layout: default
+nav_order: 2
 ---
+
+# Usage
 
 ## Opening a database
 
@@ -14,7 +18,7 @@ db = PyonDB('test.json')
 
 - `filename` — path to the JSON file.
 - `auto_update` — when `True` (the default), every change is written to disk immediately.
-- `engine` — `json`, `ujson`, or `orjson`. See [Engines](engines.md).
+- `engine` — `json`, `ujson`, or `orjson`. See [Engines](engines.html).
 
 The file uses the v2 schema:
 
